@@ -1,0 +1,50 @@
+# Vice 6
+
+[Download the latest installer](https://github.com/QuantumOfficial2025/Vice-6/releases/latest) · [Report an issue](https://github.com/QuantumOfficial2025/Vice-6/issues/new)
+
+**Vice 6** is an unofficial GTA 6 PC Port by DriizzyyB. Its Windows x64 launcher runs your own Xbox Series X|S copy through a compatibility layer. Choose Quantum, VODKA, LarpCity or Larp AMD from the Play screen, adjust image quality and check frame times during a session.
+
+**Quantum** is the bundled Direct3D 12 runtime, based on [VODKA by skuza](https://github.com/skuza-oss/vodka). It adjusts background pipeline compilation when frame times rise. You can also prepare known pipelines before launch. Quantum currently relies on graphics libraries from a configured VODKA installation.
+
+**Bring your own game files.** The installer contains the launcher, Quantum, its source and runtime dependencies. It does not include the game, keys, saves or a prebuilt player cache. Vice 6 is an independent community project unaffiliated with Rockstar Games, Take-Two or Microsoft.
+
+![Vice 6 launcher](launcher.png)
+
+## Requirements
+
+- Windows 10 or 11 x64, .NET Framework 4.8 and a Direct3D 12 graphics card with current drivers.
+- For Quantum, an x86-64-v3 CPU and a working VODKA setup. The portable runtime alone may lack required libraries.
+- Your own game directory. Back up saves before testing experimental runtimes.
+
+## Installation
+
+1. Download Vice-6-Setup-3.0.0.exe from Releases. This build is unsigned. Compare its SHA-256 with SHA256SUMS.txt using Get-FileHash in PowerShell.
+2. Choose an empty application folder and a separate cache folder. Defaults are %LOCALAPPDATA%\Programs\Vice 6 and %LOCALAPPDATA%\Vice 6\Cache. An SSD is recommended. Setup adds a Start menu shortcut and can add a desktop shortcut.
+3. Open Game files and select the folder containing game_scarlett_master.exe. Point the VODKA entry at your configured installation. Select Quantum on Play, review any missing components and choose a profile.
+4. Use Updates for supported layer downloads, including Quantum. The Quantum ZIP on each release is for the updater. Players only need the installer. To update Vice 6 and the bundled Quantum build, close both applications and run the latest setup from Releases.
+
+![Vice 6 setup](setup.png)
+
+## Community edition 3.0.0
+
+- Play shows readiness, the active profile and detected runtime versions.
+- Quantum 0.2 offers adaptive pipeline scheduling and three graphics profiles. Prelaunch preparation can only warm known pipelines. New areas can still stutter. No frame rate is guaranteed.
+- Shader files are separated by runtime under your cache folder. Changing locations starts a fresh cache and leaves existing files untouched. Recovery uses an isolated cache.
+- Community lets you review and copy a support report. Remove personal details before posting. Include the runtime version, graphics card, location in the game and steps to reproduce. Never attach game files or saves.
+
+Run the same installer to repair the installation or change the cache folder. To move the application, uninstall Vice 6 in Windows Settings first. Setup leaves player data, preferences, downloaded layers and caches in place.
+
+## Building on Windows
+
+Use PowerShell 7 from a Visual Studio x64 developer environment with the Windows SDK and DXC. Install the Rust toolchain specified in Quantum-source.zip. See NOTICE.txt and the upstream README inside the archive for native dependencies.
+
+- Run ./test.ps1 for launcher tests.
+- Run ./runtime.ps1 to extract and compile Quantum and collect its redistributable dependencies.
+- Run ./package.ps1 to test, build and check the installer with WiX 3.14.1. The script downloads WiX on first use and checks its archive hash.
+
+Quantum is derived from VODKA. See NOTICE.txt, Quantum-source.zip and the bundled GPL license for attribution and corresponding source. Microsoft DirectX components retain their own license in Quantum/D3D12. Third-party projects retain their respective licenses.
+
+---
+
+Vice 6 is an unofficial GTA 6 PC Port developed by DriizzyyB with the help of Astra 6.3 AI Model.
+

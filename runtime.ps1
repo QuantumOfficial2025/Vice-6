@@ -1,0 +1,25 @@
+$ErrorActionPreference='Stop'
+Set-Location $PSScriptRoot
+$dir="Vice 6 3.0.0\Quantum"
+$work=Join-Path $pwd ".tools\source-$([guid]::NewGuid())"
+New-Item -ItemType Directory -Force $dir,$work|Out-Null
+tar -xf Quantum-source.zip -C $work
+if($LASTEXITCODE){throw 'Quantum extraction failed'}
+Push-Location $work
+$oldFlags=$env:CARGO_ENCODED_RUSTFLAGS
+$oldTarget=$env:CARGO_TARGET_DIR
+try{
+ $env:CARGO_TARGET_DIR="$work\target"
+ $env:CARGO_ENCODED_RUSTFLAGS=@("-C","target-cpu=x86-64-v3","-C","strip=debuginfo","--remap-path-prefix=$env:USERPROFILE=/builder","--remap-path-prefix=$work=/build") -join [char]31
+ cargo build --release --locked --target x86_64-pc-windows-msvc -p larp
+ if($LASTEXITCODE){throw 'Quantum compilation failed'}
+}finally{
+ $env:CARGO_ENCODED_RUSTFLAGS=$oldFlags
+ $env:CARGO_TARGET_DIR=$oldTarget
+ Pop-Location
+}
+Copy-Item "$work\target\x86_64-pc-windows-msvc\release\vodka.exe" "$dir\Quantum.exe"
+Copy-Item "$work\target\shader-replace" $dir -Recurse -Force
+Copy-Item "$work\LICENSE",NOTICE.txt,Quantum-source.zip $dir -Force
+& "$work\scripts\get-runtimes.ps1" -Components D3D12 -Destination (Resolve-Path $dir).Path
+
