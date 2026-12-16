@@ -2,7 +2,7 @@
 
 # Vice 6
 
-[Download the latest installer](https://github.com/QuantumOfficial2025/Vice-6/releases/latest) · [Report an issue](https://github.com/QuantumOfficial2025/Vice-6/issues/new)
+[**Join the Vice 6 Discord**](https://discord.gg/UhNYuaXheb) · [Download the latest installer](https://github.com/QuantumOfficial2025/Vice-6/releases/latest) · [Report an issue](https://github.com/QuantumOfficial2025/Vice-6/issues/new)
 
 **Vice 6** is an unofficial GTA 6 PC Port by DriizzyyB. Its Windows x64 launcher runs your own Xbox Series X|S copy through a compatibility layer. Choose Quantum, VODKA, LarpCity or Larp AMD from the Play screen, adjust image quality and check frame times during a session.
 
@@ -20,14 +20,16 @@
 
 ## Installation
 
-1. Download Vice-6-Setup-3.0.0.exe from Releases. This build is unsigned. Compare its SHA-256 with SHA256SUMS.txt using Get-FileHash in PowerShell.
+1. Download Vice-6-Setup-3.0.1.exe from Releases. This build is unsigned. Compare its SHA-256 with SHA256SUMS.txt using Get-FileHash in PowerShell.
 2. Choose an empty application folder and a separate cache folder. Defaults are %LOCALAPPDATA%\Programs\Vice 6 and %LOCALAPPDATA%\Vice 6\Cache. An SSD is recommended. Setup adds a Start menu shortcut and can add a desktop shortcut.
 3. Open Game files and select the folder containing game_scarlett_master.exe. Point the VODKA entry at your configured installation. Select Quantum on Play, review any missing components and choose a profile.
 4. Use Updates for supported layer downloads, including Quantum. The Quantum ZIP on each release is for the updater. Players only need the installer. To update Vice 6 and the bundled Quantum build, close both applications and run the latest setup from Releases.
 
 ![Vice 6 setup](setup.png)
 
-## Community edition 3.0.0
+## Community edition 3.0.1
+
+- Join the [Vice 6 Discord](https://discord.gg/UhNYuaXheb) for setup help, graphics settings and build feedback. Use **Join Discord** in Setup or the launcher sidebar. On the Community page, **Copy invite** copies the link for sharing.
 
 - Play shows readiness, the active profile and detected runtime versions.
 - Quantum 0.2 offers adaptive pipeline scheduling and three graphics profiles. Prelaunch preparation can only warm known pipelines. New areas can still stutter. No frame rate is guaranteed.

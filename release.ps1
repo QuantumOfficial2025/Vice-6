@@ -3,7 +3,7 @@ param([switch]$Publish)
 $ErrorActionPreference='Stop'
 $PSNativeCommandUseErrorActionPreference=$true
 Set-Location $PSScriptRoot
-$v='3.0.0'
+$v='3.0.1'
 $repo='QuantumOfficial2025/Vice-6'
 $files=@('Vice.cs','Community.cs','Coast.cs','Setup.cs','Updates.cs','Install.cs','QuantumUI.cs','Prepare.cs','Test.cs','Fake.cs','build.ps1','test.ps1','package.ps1','runtime.ps1','release.ps1','assets.ps1','trial.ps1','README.md','NOTICE.txt','Quantum-source.zip','vice.ico','icon.ps1','Vice-6-Discord.png','launcher.png','setup.png','AGENTS.md')
 if($Publish){
@@ -24,6 +24,6 @@ git diff --cached --stat
 git commit -m "Release Vice 6 $v with $asset"
 $commit=git rev-parse HEAD
 git push origin HEAD:main
-gh release create "v$v" "Vice-6-Setup-$v.exe" $asset SHA256SUMS.txt --target $commit --repo $repo --title "Vice 6 $v" --notes "Download Vice-6-Setup-$v.exe for Windows x64. Includes Quantum. See the README for requirements and changes. Game files are supplied separately."
+gh release create "v$v" "Vice-6-Setup-$v.exe" $asset SHA256SUMS.txt --target $commit --repo $repo --title "Vice 6 $v" --notes "Download Vice-6-Setup-$v.exe for Windows x64. Includes Quantum. Join the [Vice 6 Discord](https://discord.gg/UhNYuaXheb) for support. See the README for requirements and changes. Game files are supplied separately."
 gh release view "v$v" --repo $repo --json url,assets
 

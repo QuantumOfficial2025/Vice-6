@@ -11,7 +11,7 @@ using P=System.IO.Path;
 using System.Text.RegularExpressions;
 
 partial class Vice {
- const string Build="3.0.0";
+ const string Build="3.0.1";
  Grid shell;
  StackPanel menu;
  ScrollViewer viewport;
@@ -25,10 +25,12 @@ partial class Vice {
   shell.Children.Add(rail);
   var end=new StackPanel{Margin=new Thickness(21,0,0,23)};
   DockPanel.SetDock(end,Dock.Bottom);rail.Children.Add(end);
+  var join=Btn(end,"Join Discord  ↗",Coast.JoinDiscord,false,false,160);
+  join.Background=B("505AD7");join.Margin=new Thickness(0,0,0,15);join.ToolTip=Coast.Invite;
   T(end,"VICE 6    /    "+Build,12,white,true);
   T(end,"By DriizzyyB",13,muted,false,5);
   menu=new StackPanel{Margin=new Thickness(12,20,12,0)};
-  rail.Children.Add(menu);
+  rail.Children.Add(new ScrollViewer{Content=menu,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled});
   viewport=new ScrollViewer{Content=body,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Auto};
   Grid.SetColumn(viewport,1);shell.Children.Add(viewport);Content=shell;
  }
@@ -107,7 +109,10 @@ partial class Vice {
    "\n\nWhat happened?\n\nSteps to reproduce:\n";
  }
  void CommunityPage(){
-  T(body,"Community",27,white,true);
+  var links=Stack(body,true);
+  T(links,"Community",27,white,true).Width=540;
+  var join=Btn(links,"Join Discord  ↗",Coast.JoinDiscord,false,false,164);join.Background=B("505AD7");join.ToolTip=Coast.Invite;
+  Btn(links,"Copy invite",()=>Clipboard.SetText(Coast.Invite),false,false,148).ToolTip=Coast.Invite;
   T(body,"Independent software by DriizzyyB. Unaffiliated with Rockstar Games or Take-Two.",14,muted,false,6);
   var p=Card(body,18);T(p,"Project on GitHub",19,white,true);
   string repo=File.Exists(CommunityFile)?File.ReadAllText(CommunityFile).Trim():"QuantumOfficial2025/Vice-6";

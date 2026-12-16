@@ -15,7 +15,7 @@ using F=System.Windows.Forms;
 using P=System.IO.Path;
 [assembly:System.Reflection.AssemblyTitle("Vice 6")]
 [assembly:System.Reflection.AssemblyCompany("DriizzyyB")]
-[assembly:System.Reflection.AssemblyVersion("3.0.0.0")]
+[assembly:System.Reflection.AssemblyVersion("3.0.1.0")]
 partial class Vice:Window {
  const string pink="FF9778", muted="A5ACB5", mint="83D9B4", white="F6F4EF",panel="191D23",dark="0D1014";
  string[] names={"LarpCity","Larp AMD","VODKA"}, paths={@"C:\GTA6\Launchers\LarpCity",@"C:\GTA6\Launchers\larp-amd-4.6.1",P.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),@"AppData\Local\VODKA")};

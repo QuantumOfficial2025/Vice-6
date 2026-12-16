@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System;
 using System.IO;
 using System.Linq;
@@ -36,7 +36,7 @@ internal static class LayerUpdates {
   for(int hop=0;hop<5;hop++){
    var u=new Uri(url);
    if(u.Scheme!="https"||!u.IsDefaultPort||u.UserInfo!=""||!new[]{"api.github.com","github.com","release-assets.githubusercontent.com","objects.githubusercontent.com"}.Contains(u.Host))throw new InvalidDataException("Unexpected download host");
-   var q=(HttpWebRequest)WebRequest.Create(u);q.UserAgent="Vice6-Updater/3.0.0";q.CachePolicy=new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);q.Headers["Cache-Control"]="no-cache";q.AllowAutoRedirect=false;q.Timeout=20000;q.ReadWriteTimeout=30000;
+   var q=(HttpWebRequest)WebRequest.Create(u);q.UserAgent="Vice6-Updater/3.0.1";q.CachePolicy=new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);q.Headers["Cache-Control"]="no-cache";q.AllowAutoRedirect=false;q.Timeout=20000;q.ReadWriteTimeout=30000;
    var r=(HttpWebResponse)q.GetResponse();
    if(r.StatusCode==HttpStatusCode.OK)return r;
    using(r){if((int)r.StatusCode<300||(int)r.StatusCode>=400||r.Headers["Location"]==null)throw new InvalidDataException("Unexpected HTTP response");url=new Uri(u,r.Headers["Location"]).AbsoluteUri;}

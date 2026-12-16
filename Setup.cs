@@ -12,7 +12,7 @@ using P=System.IO.Path;
 
 [assembly:AssemblyTitle("Vice 6 Setup")]
 [assembly:AssemblyCompany("DriizzyyB")]
-[assembly:AssemblyVersion("3.0.0.0")]
+[assembly:AssemblyVersion("3.0.1.0")]
 class Setup:Window{
  static Brush B(string hex){return (Brush)new BrushConverter().ConvertFromString("#"+hex);}
  StackPanel content;
@@ -70,9 +70,9 @@ class Setup:Window{
   var mark=new StackPanel();lockup.Children.Add(mark);
   Text(mark,"COMMUNITY EDITION",12,"FF9778",true,5);
   var logo=Text(mark,"VICE 6",47,"F6F4EF",true,3);logo.FontFamily=new FontFamily("Arial Black");logo.FontStyle=FontStyles.Italic;
-  Text(mark,"Windows x64    /    3.0.0    /    DriizzyyB",13,"F6F4EF",true,10);
+  Text(mark,"Windows x64    /    3.0.1    /    DriizzyyB",13,"F6F4EF",true,10);
   content=new StackPanel{Margin=new Thickness(32,180,32,0)};shell.Children.Add(content);
-  folder=Preference("Path",defaultFolder);repair=Preference("Version","")=="3.0.0";
+  folder=Preference("Path",defaultFolder);repair=Preference("Version","")=="3.0.1";
   title=Text(content,repair?"Repair Vice 6":"Install Vice 6",27,"F6F4EF",true,0);
   detail=Text(content,"Includes the launcher and Quantum 0.2. Bring your own game files. Quantum needs a configured VODKA installation for graphics libraries.",15,"C3C9D0",false,7);
   installPath=LocationRow(repair?"INSTALL LOCATION   /   Uninstall first to move Vice 6":"INSTALL LOCATION",folder,repair);
@@ -85,6 +85,8 @@ class Setup:Window{
   var foot=new StackPanel{VerticalAlignment=VerticalAlignment.Bottom,Margin=new Thickness(32,0,32,20)};shell.Children.Add(foot);
   var row=new StackPanel{Orientation=Orientation.Horizontal};foot.Children.Add(row);
   next=ButtonAt(row,repair?"Repair":"Install",true);close=ButtonAt(row,"Cancel",false);
+  var discord=ButtonAt(row,"Join Discord  ↗",false);discord.Width=164;discord.Margin=new Thickness(274,0,0,0);
+  discord.Background=B("505AD7");discord.ToolTip=Coast.Invite;discord.Click+=(s,e)=>Coast.JoinDiscord();
   next.Click+=(s,e)=>Go();close.Click+=(s,e)=>Close();
   Text(foot,"For your Windows account only. Independent community software, unaffiliated with Rockstar Games.",12,"A5ACB5",false,10);
   Closing+=(s,e)=>{if(busy)e.Cancel=true;};

@@ -87,9 +87,9 @@ class UpdateTests {
   if(latest.tag_name!="v0.7.3"||LayerUpdates.Parse("0.7.0")>=LayerUpdates.Parse("0.7.3"))throw new Exception("VODKA stable release regression");
   var a=new LayerUpdates.Asset{name="larp-v1.3.1-windows-FULL.zip",size=3,digest="sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",browser_download_url="https://github.com/larpcity/larp/releases/download/v1.3.1/larp-v1.3.1-windows-FULL.zip"};
   var r=new LayerUpdates.Release{tag_name="v1.3.1",assets=new[]{new LayerUpdates.Asset{name="larp-v1.3.1-windows-UPDATE.zip"},a}};
-  var qa=new LayerUpdates.Asset{name="Quantum-0.2-win64.zip",size=42,digest="sha256:"+new string('a',64),browser_download_url="https://github.com/QuantumOfficial2025/Vice-6/releases/download/v3.0.0/Quantum-0.2-win64.zip"};
+  var qa=new LayerUpdates.Asset{name="Quantum-0.2-win64.zip",size=42,digest="sha256:"+new string('a',64),browser_download_url="https://github.com/QuantumOfficial2025/Vice-6/releases/download/v3.0.1/Quantum-0.2-win64.zip"};
   string qv;
-  if(LayerUpdates.Choose(3,"QuantumOfficial2025/Vice-6",new LayerUpdates.Release{tag_name="v3.0.0",assets=new[]{qa}},out qv)!=qa||qv!="0.2")throw new Exception("Quantum version selection failed");
+  if(LayerUpdates.Choose(3,"QuantumOfficial2025/Vice-6",new LayerUpdates.Release{tag_name="v3.0.1",assets=new[]{qa}},out qv)!=qa||qv!="0.2")throw new Exception("Quantum version selection failed");
   string v;if(LayerUpdates.Choose(0,"larpcity/larp",r,out v)!=a)throw new Exception("Asset selection");
   r.prerelease=true;
   try{LayerUpdates.Choose(0,"larpcity/larp",r,out v);throw new Exception("Prerelease allowed");}catch(InvalidDataException){}

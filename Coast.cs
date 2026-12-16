@@ -3,6 +3,11 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 class Coast {
+ public const string Invite="https://discord.gg/UhNYuaXheb";
+ public static void JoinDiscord(){
+  try{System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Invite){UseShellExecute=true});}
+  catch(Exception){MessageBox.Show("Open this invitation in your browser:\n"+Invite,"Vice 6 Discord");}
+ }
  static BitmapSource badge;
  public static BitmapSource Logo {
   get{
