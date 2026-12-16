@@ -1,14 +1,18 @@
+#requires -Version 7.4
 param([switch]$Publish)
 $ErrorActionPreference='Stop'
 $PSNativeCommandUseErrorActionPreference=$true
 Set-Location $PSScriptRoot
 $v='3.0.0'
 $repo='QuantumOfficial2025/Vice-6'
-$files=@('Vice.cs','Community.cs','Coast.cs','Setup.cs','Updates.cs','Install.cs','QuantumUI.cs','Prepare.cs','Test.cs','Fake.cs','build.ps1','test.ps1','package.ps1','runtime.ps1','release.ps1','assets.ps1','trial.ps1','README.md','NOTICE.txt','Quantum-source.zip','vice.ico','launcher.png','setup.png','AGENTS.md')
+$files=@('Vice.cs','Community.cs','Coast.cs','Setup.cs','Updates.cs','Install.cs','QuantumUI.cs','Prepare.cs','Test.cs','Fake.cs','build.ps1','test.ps1','package.ps1','runtime.ps1','release.ps1','assets.ps1','trial.ps1','README.md','NOTICE.txt','Quantum-source.zip','vice.ico','icon.ps1','Vice-6-Discord.png','launcher.png','setup.png','AGENTS.md')
 if($Publish){
  if((git remote get-url origin) -notin "https://github.com/$repo.git","git@github.com:$repo.git"){throw 'Use the Vice-6 checkout'}
  if((git branch --show-current) -ne 'main' -or (git diff --cached --name-only)){throw 'Use main with an empty staging area'}
- gh auth status --active|Out-Null
+ gh api user --jq .login | Out-Null
+ git fetch origin main --tags
+ if((git rev-parse HEAD) -ne (git rev-parse origin/main)){throw 'Start from the current main branch with your reviewed edits in the working tree.'}
+ if(git tag --list "v$v"){throw 'Version already tagged'}
 }
 & .\runtime.ps1
 & .\package.ps1

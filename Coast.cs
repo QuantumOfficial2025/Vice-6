@@ -1,8 +1,26 @@
-using System;
+﻿using System;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 class Coast {
+ static BitmapSource badge;
+ public static BitmapSource Logo {
+  get{
+   if(badge==null){
+    using(var input=typeof(Coast).Assembly.GetManifestResourceStream("vice.ico")){
+     var frames=new IconBitmapDecoder(input,BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.OnLoad).Frames;
+     foreach(var frame in frames)if(badge==null||frame.PixelWidth>badge.PixelWidth)badge=frame;
+     badge.Freeze();
+    }
+   }
+   return badge;
+  }
+ }
+ public static FrameworkElement Badge(int size){
+  var icon=new System.Windows.Shapes.Ellipse{Width=size,Height=size,Fill=new ImageBrush(Logo),Margin=new Thickness(0,0,11,0)};
+  RenderOptions.SetBitmapScalingMode(icon,BitmapScalingMode.HighQuality);
+  return icon;
+ }
  static Brush B(string value){return (Brush)new BrushConverter().ConvertFromString("#"+value);}
  static Color C(string s){return ((SolidColorBrush)B(s)).Color;}
  static LinearGradientBrush G(string a,string b){return new LinearGradientBrush(C(a),C(b),90);}

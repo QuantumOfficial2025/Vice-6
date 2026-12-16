@@ -18,5 +18,16 @@ $bin=[Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes((Resolve-Path "$q\
 if($bin -match '(?i)[a-z]:\\Users\\'){throw 'Rebuild with path remapping'}
 tar -a -cf $zip -C $q @expected
 if($LASTEXITCODE){throw 'Runtime packaging failed'}
+$archive=[IO.Compression.ZipFile]::OpenRead((Resolve-Path $zip))
+try{
+ if($archive.Entries.Count -ne $expected.Count){throw 'Unexpected archive size'}
+ foreach($item in $archive.Entries){
+  if($item.FullName -cnotin $expected){throw "Unexpected file $($item.FullName)"}
+  $stream=$item.Open()
+  try{
+   if((Get-FileHash -InputStream $stream).Hash -ne (Get-FileHash (Join-Path $q $item.FullName)).Hash){throw 'ZIP content mismatch'}
+  }finally{$stream.Dispose()}
+ }
+}finally{$archive.Dispose()}
 @($exe,$zip)|ForEach-Object {(Get-FileHash $_).Hash.ToLower()+"  $_"}|Set-Content SHA256SUMS.txt -Encoding ASCII
 Get-Content SHA256SUMS.txt

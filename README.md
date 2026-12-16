@@ -1,3 +1,5 @@
+<img src="Vice-6-Discord.png" width="112" alt="Vice 6 sunset logo">
+
 # Vice 6
 
 [Download the latest installer](https://github.com/QuantumOfficial2025/Vice-6/releases/latest) · [Report an issue](https://github.com/QuantumOfficial2025/Vice-6/issues/new)
@@ -36,10 +38,10 @@ Run the same installer to repair the installation or change the cache folder. To
 
 ## Building on Windows
 
-Use PowerShell 7 from a Visual Studio x64 developer environment with the Windows SDK and DXC. Install the Rust toolchain specified in Quantum-source.zip. See NOTICE.txt and the upstream README inside the archive for native dependencies.
+Use PowerShell 7.4 or later from a Visual Studio x64 developer environment with the Windows SDK and DXC. Install the Rust toolchain specified in Quantum-source.zip. See NOTICE.txt and the upstream README inside the archive for native dependencies.
 
 - Run ./test.ps1 for launcher tests.
-- Run ./runtime.ps1 to extract and compile Quantum and collect its redistributable dependencies.
+- Run ./runtime.ps1 to extract and compile Quantum and collect its redistributable dependencies. Native builds use a new Vice6Build folder on the system drive. Set VICE6_BUILD_ROOT to a writable folder outside user profiles to select another drive.
 - Run ./package.ps1 to test, build and check the installer with WiX 3.14.1. The script downloads WiX on first use and checks its archive hash.
 
 Quantum is derived from VODKA. See NOTICE.txt, Quantum-source.zip and the bundled GPL license for attribution and corresponding source. Microsoft DirectX components retain their own license in Quantum/D3D12. Third-party projects retain their respective licenses.

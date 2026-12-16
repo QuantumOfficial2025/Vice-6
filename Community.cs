@@ -18,7 +18,7 @@ partial class Vice {
  static readonly string[] sections={"Play","Graphics","Game files","Diagnostics","Updates","Quantum","Community"};
  static readonly string[] icons={"\uE768","\uE7F4","\uE8B7","\uE9D9","\uE895","\uE945","\uE716"};
  void DrawShell(){
-  shell=new Grid{Background=B(dark)};
+  Icon=Coast.Logo;shell=new Grid{Background=B(dark)};
   shell.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(202)});
   shell.ColumnDefinitions.Add(new ColumnDefinition());
   var rail=new DockPanel{Background=B("101317")};
@@ -34,9 +34,9 @@ partial class Vice {
  }
  void DrawMenu(){
   menu.Children.Clear();
-  var brand=Stack(menu);brand.Margin=new Thickness(10,0,0,28);
-  var logo=T(brand,"VICE 6",33,white,true);logo.FontFamily=new FontFamily("Arial Black");logo.FontStyle=FontStyles.Italic;
-  T(brand,"COMMUNITY EDITION",10,pink,true,1);
+  var identity=Stack(menu,true);identity.Margin=new Thickness(5,0,0,25);identity.Children.Add(Coast.Badge(51));var brand=Stack(identity);brand.VerticalAlignment=VerticalAlignment.Center;
+  var logo=T(brand,"VICE 6",24,white,true);logo.FontFamily=new FontFamily("Arial Black");logo.FontStyle=FontStyles.Italic;
+  T(brand,"COMMUNITY EDITION",9,pink,true,1);
   foreach(int id in new[]{0,1,5,2,4,3,6}){
    int k=id;
    if(k==0||k==2||k==6){var label=T(menu,k==0?"GAME":k==2?"MANAGE":"SUPPORT",11,muted,true);label.Margin=new Thickness(12,k==0?0:22,0,9);}

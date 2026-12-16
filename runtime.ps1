@@ -1,7 +1,10 @@
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 $dir="Vice 6 3.0.0\Quantum"
-$work=Join-Path $pwd ".tools\source-$([guid]::NewGuid())"
+# Native dependencies embed absolute source paths. Build outside user profiles.
+$buildRoot=if($env:VICE6_BUILD_ROOT){[IO.Path]::GetFullPath($env:VICE6_BUILD_ROOT)}else{"$env:SystemDrive\"}
+if($buildRoot -match '(?i)\\Users\\'){throw 'Set VICE6_BUILD_ROOT to a writable directory outside user profiles.'}
+$work=Join-Path $buildRoot "Vice6Build-$([guid]::NewGuid().ToString('N').Substring(0,8))"
 New-Item -ItemType Directory -Force $dir,$work|Out-Null
 tar -xf Quantum-source.zip -C $work
 if($LASTEXITCODE){throw 'Quantum extraction failed'}

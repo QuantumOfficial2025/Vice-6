@@ -61,14 +61,16 @@ class Setup:Window{
   using(new FileStream(P.Combine(path,Guid.NewGuid().ToString("N")),FileMode.CreateNew,FileAccess.Write,FileShare.None,4096,FileOptions.DeleteOnClose)){}
  }
  Setup(){
-  Title="Vice 6 Setup";SizeToContent=SizeToContent.WidthAndHeight;ResizeMode=ResizeMode.CanMinimize;WindowStartupLocation=WindowStartupLocation.CenterScreen;
+  Icon=Coast.Logo;Title="Vice 6 Setup";SizeToContent=SizeToContent.WidthAndHeight;ResizeMode=ResizeMode.CanMinimize;WindowStartupLocation=WindowStartupLocation.CenterScreen;
   FontFamily=new FontFamily("Segoe UI");Background=B("101317");UseLayoutRounding=true;
   shell=new Grid{Width=806,Height=636,Background=Background};Content=new Viewbox{Child=shell,StretchDirection=StretchDirection.DownOnly,MaxHeight=Math.Max(320,SystemParameters.WorkArea.Height-55),MaxWidth=SystemParameters.WorkArea.Width-25};
   var cover=new StackPanel{Height=166,Background=Coast.Draw(),VerticalAlignment=VerticalAlignment.Top};shell.Children.Add(cover);
-  var mark=new StackPanel{Margin=new Thickness(32,10,0,0)};cover.Children.Add(mark);
+  var lockup=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(28,20,0,0)};cover.Children.Add(lockup);
+  lockup.Children.Add(Coast.Badge(102));
+  var mark=new StackPanel();lockup.Children.Add(mark);
   Text(mark,"COMMUNITY EDITION",12,"FF9778",true,5);
-  var logo=Text(mark,"VICE 6",56,"F6F4EF",true,3);logo.FontFamily=new FontFamily("Arial Black");logo.FontStyle=FontStyles.Italic;
-  Text(mark,"Windows x64    /    3.0.0    /    DriizzyyB",14,"F6F4EF",true,10);
+  var logo=Text(mark,"VICE 6",47,"F6F4EF",true,3);logo.FontFamily=new FontFamily("Arial Black");logo.FontStyle=FontStyles.Italic;
+  Text(mark,"Windows x64    /    3.0.0    /    DriizzyyB",13,"F6F4EF",true,10);
   content=new StackPanel{Margin=new Thickness(32,180,32,0)};shell.Children.Add(content);
   folder=Preference("Path",defaultFolder);repair=Preference("Version","")=="3.0.0";
   title=Text(content,repair?"Repair Vice 6":"Install Vice 6",27,"F6F4EF",true,0);

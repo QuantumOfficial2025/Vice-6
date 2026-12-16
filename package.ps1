@@ -95,7 +95,7 @@ foreach($key in $script:manifest.Keys){
 }
 Write-Host "Validated $($script:manifest.Count) files"
 'class Payload {public const string Hash="'+(Get-FileHash .tools\Vice6.msi).Hash+'";}'|Set-Content .tools\Payload.cs -Encoding ASCII
-& "$fx\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 /out:$setup /r:"$fx\WPF\PresentationFramework.dll" /r:"$fx\WPF\PresentationCore.dll" /r:"$fx\WPF\WindowsBase.dll" /r:System.Xaml.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll /win32icon:vice.ico /resource:.tools\Vice6.msi,payload.msi Setup.cs Coast.cs .tools\Payload.cs
+& "$fx\csc.exe" /nologo /target:winexe /platform:x64 /resource:vice.ico,vice.ico /optimize+ /codepage:65001 /out:$setup /r:"$fx\WPF\PresentationFramework.dll" /r:"$fx\WPF\PresentationCore.dll" /r:"$fx\WPF\WindowsBase.dll" /r:System.Xaml.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll /win32icon:vice.ico /resource:.tools\Vice6.msi,payload.msi Setup.cs Coast.cs .tools\Payload.cs
 if($LASTEXITCODE){throw 'Setup build failed'}
 & ".\$setup" --verify | Out-Null
 if($LASTEXITCODE){throw 'Setup verification failed'}
