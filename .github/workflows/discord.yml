@@ -1,0 +1,24 @@
+name: Discord release announcement
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+concurrency:
+  group: vice6-discord-${{ github.event.release.id }}
+  cancel-in-progress: false
+jobs:
+  announce:
+    if: github.repository == 'QuantumOfficial2025/Vice-6' && !github.event.release.prerelease && !github.event.release.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check release assets and prepare announcement
+        run: python3 announce.py prepare
+      - name: Deliver to Vice 6 releases
+        env:
+          DISCORD_RELEASE_WEBHOOK: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}
+        run: python3 announce.py send
