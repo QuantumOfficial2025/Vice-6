@@ -12,7 +12,7 @@ using P=System.IO.Path;
 
 [assembly:AssemblyTitle("Vice 6 Setup")]
 [assembly:AssemblyCompany("DriizzyyB")]
-[assembly:AssemblyVersion("3.0.1.0")]
+[assembly:AssemblyVersion("3.1.0.0")]
 class Setup:Window{
  static Brush B(string hex){return (Brush)new BrushConverter().ConvertFromString("#"+hex);}
  StackPanel content;
@@ -25,7 +25,7 @@ class Setup:Window{
  string folder,shader;
  TextBox installPath,cachePath;
  bool repair;
- static string Preference(string name,string fallback){return Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Vice6",name,fallback) as string??fallback;}
+ static string Preference(string name,string fallback){try{return Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Vice6",name,fallback) as string??fallback;}catch(System.Security.SecurityException){return fallback;}catch(UnauthorizedAccessException){return fallback;}}
  readonly string defaultCache=P.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Vice 6","Cache");
  readonly string defaultFolder=P.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs","Vice 6");
  readonly string log=P.Combine(P.GetTempPath(),"Vice6-Setup-"+Guid.NewGuid().ToString("N")+".log");
@@ -70,11 +70,12 @@ class Setup:Window{
   var mark=new StackPanel();lockup.Children.Add(mark);
   Text(mark,"COMMUNITY EDITION",12,"FF9778",true,5);
   var logo=Text(mark,"VICE 6",47,"F6F4EF",true,3);logo.FontFamily=new FontFamily("Arial Black");logo.FontStyle=FontStyles.Italic;
-  Text(mark,"Windows x64    /    3.0.1    /    DriizzyyB",13,"F6F4EF",true,10);
+  Text(mark,"Windows x64    /    3.1.0    /    DriizzyyB",13,"F6F4EF",true,10);
   content=new StackPanel{Margin=new Thickness(32,180,32,0)};shell.Children.Add(content);
-  folder=Preference("Path",defaultFolder);repair=Preference("Version","")=="3.0.1";
-  title=Text(content,repair?"Repair Vice 6":"Install Vice 6",27,"F6F4EF",true,0);
-  detail=Text(content,"Includes the launcher and Quantum 0.2. Bring your own game files. Quantum needs a configured VODKA installation for graphics libraries.",15,"C3C9D0",false,7);
+  folder=Preference("Path",defaultFolder);repair=Preference("Version","")=="3.1.0";
+  bool upgrade=!repair&&Preference("Version","")!="";
+  title=Text(content,repair?"Repair Vice 6":upgrade?"Update Vice 6":"Install Vice 6",27,"F6F4EF",true,0);
+  detail=Text(content,"Includes Vice 6 and Quantum 0.2. You’ll need your own game files and a configured VODKA installation for Quantum. Close the launcher and any running game before setup.",15,"C3C9D0",false,7);
   installPath=LocationRow(repair?"INSTALL LOCATION   /   Uninstall first to move Vice 6":"INSTALL LOCATION",folder,repair);
   cachePath=LocationRow("SHADER CACHE   /   An SSD is recommended",Preference("ShaderRoot",defaultCache),false);
   var options=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,10,0,0)};content.Children.Add(options);
@@ -84,7 +85,7 @@ class Setup:Window{
   progress=new ProgressBar{Height=5,Margin=new Thickness(0,10,0,0),Foreground=B("83D9B4"),Background=B("293039"),Visibility=Visibility.Hidden};content.Children.Add(progress);
   var foot=new StackPanel{VerticalAlignment=VerticalAlignment.Bottom,Margin=new Thickness(32,0,32,20)};shell.Children.Add(foot);
   var row=new StackPanel{Orientation=Orientation.Horizontal};foot.Children.Add(row);
-  next=ButtonAt(row,repair?"Repair":"Install",true);close=ButtonAt(row,"Cancel",false);
+  next=ButtonAt(row,repair?"Repair":upgrade?"Update":"Install",true);close=ButtonAt(row,"Cancel",false);
   var discord=ButtonAt(row,"Join Discord  ↗",false);discord.Width=164;discord.Margin=new Thickness(274,0,0,0);
   discord.Background=B("505AD7");discord.ToolTip=Coast.Invite;discord.Click+=(s,e)=>Coast.JoinDiscord();
   next.Click+=(s,e)=>Go();close.Click+=(s,e)=>Close();

@@ -16,7 +16,7 @@ partial class Vice {
  static readonly string[] modes={"FSR Performance","DLSS Quality","DLSS Quality"};
  static readonly string[] outputs={"1280x720","1280x720","1664x936"};
  static readonly string[] descriptions={"Lower pixel load and texture detail. Uses the original Quantum render scale.",
-  "Sharper reconstruction and one more texture level at 720p. Recommended starting point for your RTX 2060.",
+  "Sharper reconstruction and one more texture level at 720p. Requires a compatible NVIDIA GPU and DLSS.",
   "Higher output resolution and more texture memory for distant detail. Heavier scenes can slow down."};
  int QBudget{get{return new[]{2304,2432,2688}[quality];}}
  string qSettings{get{return P.Combine(folder,"quantum-v2.txt");}}

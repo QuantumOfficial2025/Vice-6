@@ -36,7 +36,7 @@ internal static class LayerUpdates {
   for(int hop=0;hop<5;hop++){
    var u=new Uri(url);
    if(u.Scheme!="https"||!u.IsDefaultPort||u.UserInfo!=""||!new[]{"api.github.com","github.com","release-assets.githubusercontent.com","objects.githubusercontent.com"}.Contains(u.Host))throw new InvalidDataException("Unexpected download host");
-   var q=(HttpWebRequest)WebRequest.Create(u);q.UserAgent="Vice6-Updater/3.0.1";q.CachePolicy=new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);q.Headers["Cache-Control"]="no-cache";q.AllowAutoRedirect=false;q.Timeout=20000;q.ReadWriteTimeout=30000;
+   var q=(HttpWebRequest)WebRequest.Create(u);q.UserAgent="Vice6-Updater/3.1.0";q.CachePolicy=new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);q.Headers["Cache-Control"]="no-cache";q.AllowAutoRedirect=false;q.Timeout=20000;q.ReadWriteTimeout=30000;
    var r=(HttpWebResponse)q.GetResponse();
    if(r.StatusCode==HttpStatusCode.OK)return r;
    using(r){if((int)r.StatusCode<300||(int)r.StatusCode>=400||r.Headers["Location"]==null)throw new InvalidDataException("Unexpected HTTP response");url=new Uri(u,r.Headers["Location"]).AbsoluteUri;}
@@ -90,9 +90,7 @@ internal static class LayerUpdates {
   if(best==null)throw new InvalidDataException("No stable release found");
   return best;
  }
- internal static string Check(int i,string root,string dir,string custom,Action<string> report,Action<string,string,Asset> install){
-  var repo=i==3?Repo(custom):Repos[i];
-  var local=Local(i,root);
+ internal static Release Latest(int i,string repo){
   ServicePointManager.SecurityProtocol|=SecurityProtocolType.Tls12;
   Release release;
   using(var response=Get("https://api.github.com/repos/"+repo+"/releases?per_page=20"))
@@ -101,6 +99,18 @@ internal static class LayerUpdates {
    if(n==buf.Length)throw new InvalidDataException("Oversized release metadata");
    release=Newest(i,new JavaScriptSerializer().Deserialize<Release[]>(new string(buf,0,n)));
   }
+  return release;
+ }
+ internal static string LauncherVersion(Release release){
+  var ver=Regex.Replace(release.tag_name,"^v","");Parse(ver);
+  var name="Vice-6-Setup-"+ver+".exe";
+  if(!(release.assets??new Asset[0]).Any(x=>x!=null&&x.name==name&&x.size>0&&x.browser_download_url=="https://github.com/QuantumOfficial2025/Vice-6/releases/download/"+release.tag_name+"/"+name&&Regex.IsMatch(x.digest??"",@"\Asha256:[a-fA-F0-9]{64}\z")))throw new InvalidDataException("No verified installer listing");
+  return ver;
+ }
+ internal static string Check(int i,string root,string dir,string custom,Action<string> report,Action<string,string,Asset> install,Release known=null){
+  var repo=i==3?Repo(custom):Repos[i];
+  var local=Local(i,root);
+  var release=known??Latest(i,repo);
   string v;var a=Choose(i,repo,release,out v);
     if(local!="Unknown"&&local!="Missing"&&Parse(local)>=Parse(v)){
    var store=P.Combine(dir,Names[i]);
@@ -147,6 +157,11 @@ partial class Vice {
   File.WriteAllText(offFile,"off");
   Activate(i,null);ShowPage(4);
  }
+ const string Official="QuantumOfficial2025/Vice-6";
+ string launcherStatus="Not checked yet";
+ bool newLauncher;
+ TextBlock launcherLabel;
+ void LatestLauncher(){Link(Official,"/releases/latest");}
  bool checking;
  TextBlock[] installedLabels=new TextBlock[4];
  string[] updateState={"Waiting","Waiting","Waiting","Waiting"};
@@ -156,6 +171,16 @@ partial class Vice {
   if(checking||testing)return;
   checking=true;
   try{
+   LayerUpdates.Release official=null;
+   launcherStatus="Checking GitHub…";if(launcherLabel!=null)launcherLabel.Text=launcherStatus;
+   try{
+    official=await Task.Run(()=>LayerUpdates.Latest(3,Official));
+    var remote=LayerUpdates.LauncherVersion(official);
+    newLauncher=LayerUpdates.Parse(remote)>LayerUpdates.Parse(Build);
+    launcherStatus=newLauncher?"Vice 6 "+remote+" is available":LayerUpdates.Parse(remote)==LayerUpdates.Parse(Build)?"Up to date":"Local build is newer";
+   }catch(Exception){launcherStatus="Could not check GitHub. Try again later.";newLauncher=false;}
+   if(launcherLabel!=null)launcherLabel.Text=launcherStatus;
+   if(page==0&&!preparing)ShowPage(0);
    var roots=Enumerable.Range(0,4).Select(Active).ToArray();
    for(int j=0;j<4;j++){
     int i=j;
@@ -166,7 +191,7 @@ partial class Vice {
      Report(i,"Checking release…");
      string next=null,store=Store(i);
      var result=await Task.Run(()=>LayerUpdates.Check(i,roots[i],DownloadDir,custom,msg=>Dispatcher.BeginInvoke(new Action(()=>Report(i,msg))),
-      (zip,version,asset)=>next=LayerInstall.Prepare(i,roots[i],store,zip,version,asset)));
+      (zip,version,asset)=>next=LayerInstall.Prepare(i,roots[i],store,zip,version,asset),i==3&&custom==Official?official:null));
      if(roots[i]!=Active(i)||store!=Store(i))Report(i,"Folder changed   /   Check again");
      else if(next==null)Report(i,result);
      else if(proc!=null||LayerInstall.Busy(i)){pending[i]=next;Report(i,"Ready   /   Waiting for game exit");}
@@ -177,10 +202,15 @@ partial class Vice {
   }finally{checking=false;if(page==4)ShowPage(4);}
  }
  void UpdatesPage(){
-  var p=Card(body,20);T(p,"Layer updates",24,white,true);
+  var launcher=Card(body,10);var line1=Stack(launcher,true);
+  T(line1,"Vice 6   /   "+Build,18,white,true).Width=210;
+  launcherLabel=T(line1,launcherStatus,14,newLauncher?mint:muted,true);launcherLabel.Width=390;
+  Btn(line1,"Latest release  ↗",LatestLauncher,true);
+  T(launcher,"Close Vice 6 before running a new installer. Your games and shader cache stay in place.",13,muted,false,6);
+  var p=Card(body,12);T(p,"Layer updates",22,white,true);
   T(p,"Vice 6 verifies, extracts and installs updates automatically. Active games finish before the switch.",14,muted,false,8);
   var row=Stack(p,true);row.Margin=M(16);
-  Btn(row,"Check for updates",CheckLayers,true);
+  Btn(row,checking?"Checking…":"Check for updates",CheckLayers,true).IsEnabled=!checking;
   Btn(row,File.Exists(offFile)?"Auto-update off":"Auto-update on",()=>{Directory.CreateDirectory(folder);if(File.Exists(offFile)){File.Delete(offFile);CheckLayers();}else File.WriteAllText(offFile,"off");ShowPage(4);},false,!File.Exists(offFile));
   Btn(row,"Open downloads",()=>{Directory.CreateDirectory(DownloadDir);Open(DownloadDir);});
   var head=Cols(p,3,21);foreach(var h in new[]{"LAYER","INSTALLED","AVAILABLE VERSION   /   STATUS"})T(head,h,12,muted,true);

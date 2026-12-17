@@ -20,14 +20,18 @@
 
 ## Installation
 
-1. Download Vice-6-Setup-3.0.1.exe from Releases. This build is unsigned. Compare its SHA-256 with SHA256SUMS.txt using Get-FileHash in PowerShell.
+1. Download Vice-6-Setup-3.1.0.exe from Releases. This build is unsigned. Compare its SHA-256 with SHA256SUMS.txt using Get-FileHash in PowerShell.
 2. Choose an empty application folder and a separate cache folder. Defaults are %LOCALAPPDATA%\Programs\Vice 6 and %LOCALAPPDATA%\Vice 6\Cache. An SSD is recommended. Setup adds a Start menu shortcut and can add a desktop shortcut.
 3. Open Game files and select the folder containing game_scarlett_master.exe. Point the VODKA entry at your configured installation. Select Quantum on Play, review any missing components and choose a profile.
 4. Use Updates for supported layer downloads, including Quantum. The Quantum ZIP on each release is for the updater. Players only need the installer. To update Vice 6 and the bundled Quantum build, close both applications and run the latest setup from Releases.
 
 ![Vice 6 setup](setup.png)
 
-## Community edition 3.0.1
+## Community edition 3.1.0
+
+Open **Game files** to see which files are missing. Pick your game folder or the parent containing its game subfolder. An invalid folder leaves your previous selection in place. When Quantum lacks DLSS, setup offers **Use Speed (FSR)** if the FSR loader is available.
+
+Open **Updates** to check both the launcher and layers. New launcher versions open the GitHub download page. Close Vice 6 before running the installer. The launcher never installs a new version of itself while you play.
 
 - Join the [Vice 6 Discord](https://discord.gg/UhNYuaXheb) for setup help, graphics settings and build feedback. Use **Join Discord** in Setup or the launcher sidebar. On the Community page, **Copy invite** copies the link for sharing.
 
@@ -37,6 +41,12 @@
 - Community lets you review and copy a support report. Remove personal details before posting. Include the runtime version, graphics card, location in the game and steps to reproduce. Never attach game files or saves.
 
 Run the same installer to repair the installation or change the cache folder. To move the application, uninstall Vice 6 in Windows Settings first. Setup leaves player data, preferences, downloaded layers and caches in place.
+
+## Release announcements
+
+The [Discord server](https://discord.gg/UhNYuaXheb) receives a release summary and download buttons after verified stable releases. Drafts, prereleases and local builds stay quiet. The launcher has no webhook credential.
+
+Maintainers update RELEASE.md before each release. The Discord release announcement workflow checks the installer and Quantum archive against the GitHub digests and SHA256SUMS.txt. It then checks the configured destination before posting. Keep DISCORD_RELEASE_WEBHOOK in repository Actions secrets. If delivery fails, check the channel before rerunning the job to avoid duplicates. Use Python 3.11 or later for test_announce.py, which runs offline.
 
 ## Building on Windows
 

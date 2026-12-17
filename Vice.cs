@@ -15,7 +15,7 @@ using F=System.Windows.Forms;
 using P=System.IO.Path;
 [assembly:System.Reflection.AssemblyTitle("Vice 6")]
 [assembly:System.Reflection.AssemblyCompany("DriizzyyB")]
-[assembly:System.Reflection.AssemblyVersion("3.0.1.0")]
+[assembly:System.Reflection.AssemblyVersion("3.1.0.0")]
 partial class Vice:Window {
  const string pink="FF9778", muted="A5ACB5", mint="83D9B4", white="F6F4EF",panel="191D23",dark="0D1014";
  string[] names={"LarpCity","Larp AMD","VODKA"}, paths={@"C:\GTA6\Launchers\LarpCity",@"C:\GTA6\Launchers\larp-amd-4.6.1",P.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),@"AppData\Local\VODKA")};
@@ -38,7 +38,8 @@ partial class Vice:Window {
  string dataRoot{get{return layer==2?P.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"app.skuza.vodka"):paths[layer];}}
  string cacheRoot{get{
   if(recovery)return P.Combine(folder,"Recovery","VODKA","cache");
-  var dir=Registry.GetValue(@"HKEY_CURRENT_USER\Software\Vice6","ShaderRoot",null) as string;
+  string dir=null;
+  try{dir=Registry.GetValue(@"HKEY_CURRENT_USER\Software\Vice6","ShaderRoot",null) as string;}catch(System.Security.SecurityException){}catch(UnauthorizedAccessException){}
   return String.IsNullOrWhiteSpace(dir)?P.Combine(dataRoot,"cache"):P.Combine(dir,Runtime);
  }}
  string setting{get{return P.Combine(folder,"preferences-v2.txt");}}
@@ -73,7 +74,52 @@ partial class Vice:Window {
  if(j<0||j>2||o.Length!=7||o.Where((n,i)=>n<0||n>=choices[i].Length).Any()||l.Take(4).Any(x=>!P.IsPathRooted(x)))return;
  game=l[0];Array.Copy(l,1,paths,0,3);layer=j;opt=o;skip=bool.Parse(l[6]);minimize=bool.Parse(l[7]);saved=bool.Parse(l[8]);
  }}
- static bool Exists(string file){return File.Exists(file)&&new FileInfo(file).Length>0;}
+ static bool Exists(string file){
+  try{return File.Exists(file)&&new FileInfo(file).Length>0;}catch(IOException){return false;}catch(UnauthorizedAccessException){return false;}
+ }
+ static string GamePath(string folder){
+  foreach(string candidate in new[]{folder,P.Combine(folder,"game")})
+   if(Exists(P.Combine(candidate,"game_scarlett_master.exe")))return candidate;
+  throw new InvalidDataException("Choose the folder with game_scarlett_master.exe or its parent. Your previous selection was kept.");
+ }
+ static string LayerPath(int index,string folder){
+  if(index<2&&String.Equals(P.GetFileName(folder),"bin",StringComparison.OrdinalIgnoreCase))folder=P.GetDirectoryName(folder);
+  string relative=index==2?"vodka.exe":P.Combine("bin","larp.exe");
+  if(String.IsNullOrEmpty(folder)||!Exists(P.Combine(folder,relative)))throw new InvalidDataException("Could not find "+relative+" in that folder. Your previous selection was kept.");
+  return folder;
+ }
+ static bool GameCheck(string k){return k=="Game executable"||k.EndsWith(".rpf",StringComparison.OrdinalIgnoreCase);}
+ static string NextAction(Dictionary<string,bool> checks){
+  if(checks.Any(c=>GameCheck(c.Key)&&!c.Value))return "Choose game";
+  if(checks.Any(c=>c.Key.EndsWith(" runtime")&&!c.Value))return "Get runtime";
+  return checks.Values.Contains(false)?"Review setup":"Play";
+ }
+ void ResolveSetup(string step){
+  if(step=="Choose game")Pick(-1);
+  else if(step=="Get runtime")ShowPage(4);
+  else if(step=="Review setup")ShowPage(2);
+  else Play();
+ }
+ void Readiness(Panel target,Dictionary<string,bool> checks){
+  var missing=checks.Where(c=>!c.Value).Select(c=>c.Key).ToArray();
+  var step=NextAction(checks);
+  var card=Card(target,10);var top=Stack(card,true);
+  T(top,missing.Length==0?"Ready to launch with "+Runtime:Runtime+" setup   /   "+missing.Length+" missing",18,missing.Length==0?mint:pink,true).Width=505;
+  Btn(top,"Recheck",()=>ShowPage(2));
+  Btn(top,step=="Review setup"?"Diagnostics":step,()=>{if(step=="Review setup")ShowPage(3);else ResolveSetup(step);},true).IsEnabled=proc==null;
+  if(missing.Length==0){T(card,"Required files detected. Graphics compatibility is checked by the runtime at launch.",13,muted,false,5);return;}
+  var message=T(card,String.Join("   •   ",missing),14,white,false,6);message.TextWrapping=TextWrapping.Wrap;
+  string hint=step=="Choose game"?"Select the game directory or its parent. The executable and five archives must be together.":
+    step=="Get runtime"?"Open Updates and check for downloads, or choose an existing installation below.":
+    (Q||layer==2)?"Select a configured VODKA folder below. Run VODKA once to create its graphics settings.":"Check the selected layer folder and its graphics libraries in Diagnostics.";
+  T(card,hint,13,muted,false,5).TextWrapping=TextWrapping.Wrap;
+  var actions=Stack(card,true);actions.Margin=M(10);
+  Btn(actions,"Layer updates",()=>ShowPage(4));
+  if(Q||layer==2)Btn(actions,"VODKA releases  ↗",()=>Link("skuza-oss/vodka","/releases/latest"));
+  if(Q&&quality>0&&missing.Contains("Quantum DLSS")&&Exists(P.Combine(bin,"fsr","amd_fidelityfx_loader_dx12.dll")))
+   Btn(actions,"Use Speed (FSR)",()=>{quality=0;SaveQ();ShowPage(2);}).IsEnabled=proc==null;
+  Btn(actions,"Get help",()=>ShowPage(6));
+ }
  Dictionary<string,bool> Checks(){
  var d=new Dictionary<string,bool>();
  d["Game executable"]=Exists(titleFile);
@@ -100,7 +146,7 @@ partial class Vice:Window {
  env["LARP_FRAME_GENERATION"]=opt[6]==1?"2x":"off";if(opt[6]==1)env["LARP_FRAME_GENERATOR"]="fsr";
  env["LARP_NO_MODS"]="1";env["LARP_PROMPTS"]="auto";return q;}
  string runningName;volatile string budget="";
- int hitches;volatile string card="Waiting for VODKA";TextBlock monitor;
+ int hitches;volatile string card="Waiting for session";TextBlock monitor;
  string Metrics(){return "Frames over 100 ms   "+hitches+"      /      Card usage and budget   "+card+budget;}
  void Line(object sender,DataReceivedEventArgs e){if(e.Data==null)return;
  Observe(e.Data);
@@ -143,7 +189,7 @@ partial class Vice:Window {
  if(File.Exists(log))File.Copy(log,log+".previous",true);
  output=new StreamWriter(log,false){AutoFlush=true};output.WriteLine(DateTime.Now+"  "+q.FileName+" "+q.Arguments);if(recovery)output.WriteLine("VODKA recovery | isolated cache, two pipeline workers, no mods or generated frames");
  try{proc=Process.Start(q);}catch{output.Dispose();output=null;throw;}
- ResetSamples();runningName=recovery?"VODKA recovery":Runtime;budget="";hitches=0;card="Waiting for VODKA";began=DateTime.Now;slow="—";fps="—";proc.OutputDataReceived+=Line;proc.ErrorDataReceived+=Line;proc.BeginOutputReadLine();proc.BeginErrorReadLine();Tick();if(minimize)WindowState=WindowState.Minimized;
+ ResetSamples();runningName=recovery?"VODKA recovery":Runtime;budget="";hitches=0;card="Waiting for "+runningName;began=DateTime.Now;slow="—";fps="—";proc.OutputDataReceived+=Line;proc.ErrorDataReceived+=Line;proc.BeginOutputReadLine();proc.BeginErrorReadLine();Tick();if(minimize)WindowState=WindowState.Minimized;
  }
  void Tick(){
  if(preparing){if(proc.HasExited)FinishPrep();else {PaintPrep();live.Text="Preparing Quantum";}return;}
@@ -157,12 +203,12 @@ partial class Vice:Window {
 void Pick(int i){
  using(var f=new F.FolderBrowserDialog{SelectedPath=i<0?game:paths[i],Description=i<0?"Choose the folder containing game_scarlett_master.exe":"Choose the "+names[i]+" installation folder"}){
  if(f.ShowDialog()!=F.DialogResult.OK)return;
- bool returnQ=Q;if(returnQ){quantum=false;Load();}if(i<0)game=f.SelectedPath;else {paths[i]=f.SelectedPath;pending[i]=null;ReadRuntime(i);Report(i,"Folder changed   /   Check again");}Save();if(returnQ){QuantumMode();SaveQ();}ShowPage(page);}}
+ var chosen=i<0?GamePath(f.SelectedPath):LayerPath(i,f.SelectedPath);bool returnQ=Q;if(returnQ){quantum=false;Load();}try{if(i<0)game=chosen;else {paths[i]=chosen;pending[i]=null;ReadRuntime(i);Report(i,"Folder changed   /   Check again");}Save();}finally{if(returnQ){QuantumMode();SaveQ();}}ShowPage(page);}}
  void ShowPage(int n){
  if(preparing)n=5;if(n==1&&Q)n=5;page=n;body.Children.Clear();
  DrawMenu();
  var checks=Checks();bool ok=checks.Values.All(a=>a);
- if(page==0){Home(ok);
+ if(page==0){Home(ok,NextAction(checks));
  }else if(page==6){CommunityPage();
  }else if(page==1){
  var p=Card(body,20);T(p,"Graphics profiles",24,white,true);T(p,"Changes apply on the next launch. Higher targets do not guarantee higher frame rates.",14,muted,false,4);
@@ -198,11 +244,10 @@ void Pick(int i){
  Btn(flags,(minimize?"✓  ":"")+"Minimize on launch",()=>{minimize=!minimize;Save();ShowPage(1);},false,minimize);
  Btn(flags,"Back to Play",()=>ShowPage(0),true);
  }else if(page==2){
- var p=Card(body,20);T(p,"Game files and runtimes",24,white,true);T(p,"Choose the game folder containing game_scarlett_master.exe. Use Updates to install missing layers.",14,muted,false,6);
- for(int j=-1;j<3;j++){int i=j;var row=Stack(p,true);row.Margin=M(22);var left=Stack(row);left.Width=615;
- T(left,i<0?"Game files":names[i]+(i==layer?"   •   Selected":""),16,i==layer?pink:white,true);var path=i<0?game:Active(i);T(left,path,14,muted,false,5).ToolTip=path;
+ Readiness(body,checks);var p=Card(body,12);T(p,"Game files and runtimes",21,white,true);
+ for(int j=-1;j<3;j++){int i=j;var row=Stack(p,true);row.Margin=M(13);var left=Stack(row);left.Width=585;
+ T(left,i<0?"Game files":names[i]+(i==layer?(Q?"   •   Quantum graphics":"   •   Selected"):""),16,i==layer?pink:white,true);var path=i<0?game:Active(i);T(left,Directory.Exists(path)?path:"No folder found",14,muted,false,5).ToolTip=path;
  Btn(row,"Browse",()=>Pick(i)).IsEnabled=proc==null;Btn(row,"Open",()=>Open(path)).IsEnabled=Directory.Exists(path);}
- T(p,"Quantum needs a configured VODKA installation for its graphics libraries and save directory.",14,muted,false,25);
  T(p,"Current data folder",14,white,true,17);T(p,P.Combine(dataRoot,"data"),14,mint,false,4);
  T(p,"Shader cache",14,white,true,12);T(p,cacheRoot,14,mint,false,4).ToolTip=cacheRoot;
  }else if(page==5){QuantumPage();}else if(page==4){UpdatesPage();}else{
@@ -221,11 +266,15 @@ void Pick(int i){
  static void Open(string path){if(Directory.Exists(path))Process.Start(new ProcessStartInfo("explorer.exe","\""+path+"\""){UseShellExecute=false});}
  Vice(bool test){
  testing=test;Title="Vice 6   |   Community Launcher";Width=Math.Min(1192,SystemParameters.WorkArea.Width);Height=Math.Min(848,SystemParameters.WorkArea.Height);MinWidth=910;MinHeight=560;WindowStartupLocation=WindowStartupLocation.CenterScreen;Background=B(dark);FontFamily=new FontFamily("Segoe UI");UseLayoutRounding=true;
- if(!File.Exists(setting)){for(int i=0;i<2;i++)if(!Directory.Exists(paths[i]))paths[i]=P.Combine(folder,"Local",names[i]);if(!Directory.Exists(paths[2]))layer=0;}
- try{Load();if(!testing){for(int i=0;i<4;i++)ReadRuntime(i);ReadQ();}}catch(Exception e){status=e.Message;}
+ if(!testing&&!File.Exists(setting)){if(!Exists(titleFile))game=P.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),"Games","Grand Theft Auto VI","game");for(int i=0;i<2;i++)if(!Directory.Exists(paths[i]))paths[i]=P.Combine(folder,"Local",names[i]);if(!Exists(P.Combine(paths[2],"vodka.exe")))layer=0;}
+ try{if(!testing||Environment.GetCommandLineArgs().Contains("--verify"))Load();if(!testing){for(int i=0;i<4;i++)ReadRuntime(i);
+ if(!File.Exists(setting)&&!File.Exists(qSettings)&&Exists(P.Combine(Active(2),"vodka.exe"))&&Exists(P.Combine(qdir,"Quantum.exe"))){
+  QuantumMode();if(!gpu.Contains("RTX"))quality=0;
+ }
+ ReadQ();}}catch(Exception e){status=e.Message;}
  coast=Coast.Draw();body=new StackPanel{Margin=new Thickness(32,25,32,18),MinWidth=886,MaxWidth=1100};
  DrawShell();
- if(!test)Loaded+=(s,e)=>{if(!File.Exists(offFile))CheckLayers();if(!Exists(titleFile))ShowPage(2);};ShowPage(0);timer.Interval=TimeSpan.FromSeconds(1);timer.Tick+=(s,e)=>Tick();timer.Start();
+ if(!test)Loaded+=(s,e)=>{if(!File.Exists(offFile))CheckLayers();if(!Checks().Values.All(x=>x))ShowPage(2);};ShowPage(0);timer.Interval=TimeSpan.FromSeconds(1);timer.Tick+=(s,e)=>Tick();timer.Start();
  Closing+=(s,e)=>{if(preparing||proc!=null&&!proc.HasExited){e.Cancel=true;WindowState=WindowState.Minimized;}};}
  void Verify(){
  for(int idx=0;idx<4;idx++)ReadRuntime(idx);

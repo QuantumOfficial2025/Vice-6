@@ -11,7 +11,7 @@ using P=System.IO.Path;
 using System.Text.RegularExpressions;
 
 partial class Vice {
- const string Build="3.0.1";
+ const string Build="3.1.0";
  Grid shell;
  StackPanel menu;
  ScrollViewer viewport;
@@ -63,7 +63,7 @@ partial class Vice {
   else{if(Q){quantum=false;Load();}layer=index;}
   Save();ShowPage(0);
  }
- void Home(bool ok){
+ void Home(bool ok,string step){
   var header=Stack(body,true);
   var title=T(header,"Grand Theft Auto VI",23,white,true);title.Width=565;
   T(header,ok?"●   Files detected":"●   Setup required",14,ok?mint:pink,true).Width=163;
@@ -73,8 +73,15 @@ partial class Vice {
   var word=T(hero,"VICE 6",62,white,true,1);word.FontStyle=FontStyles.Italic;word.FontFamily=new FontFamily("Arial Black");
   T(hero,Runtime+"    •    "+(Q?levels[quality]:House?"House":Drive?"Driving":Tuned?"RTX 2060":Native?"Saved settings":"Custom")+"    •    "+O(0),15,white,true,2);
   var controls=Stack(hero,true);controls.Margin=M(29);
-  var play=Btn(controls,proc!=null?"Running":ok?"▶    Play":"Set up game",()=>{if(ok)Play();else ShowPage(2);},true,false,170);play.FontSize=17;play.Height=46;play.IsEnabled=proc==null;
+  var play=Btn(controls,proc!=null?"Running":ok?"▶    Play":step,()=>ResolveSetup(step),true,false,170);play.FontSize=17;play.Height=46;play.IsEnabled=proc==null;
   Btn(controls,Q?"Quantum settings":"Graphics",()=>ShowPage(Q?5:1));
+  if(!ok){
+   var missing=Checks().Where(item=>!item.Value).Select(item=>item.Key).ToArray();
+   var prompt=Stack(body,true);prompt.Margin=M(12);
+   var list=T(prompt,"Missing   /   "+String.Join(", ",missing),14,pink,true);list.Width=690;list.ToolTip=list.Text;
+   Btn(prompt,"View details",()=>ShowPage(2));
+  }
+  if(newLauncher){var update=Stack(body,true);update.Margin=M(12);T(update,launcherStatus,15,mint,true).Width=630;Btn(update,"Get installer  ↗",LatestLauncher,true);}
   var engines=Stack(body,true);engines.Margin=M(22);
   T(engines,"Compatibility layer",18,white,true).Width=712;
   Btn(engines,"Check updates",()=>{ShowPage(4);CheckLayers();});

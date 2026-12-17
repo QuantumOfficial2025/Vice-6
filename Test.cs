@@ -18,6 +18,23 @@ partial class Vice {
  return errors;
  }
  UpdateTests.Run();
+ var testChecks=new System.Collections.Generic.Dictionary<string,bool>{{"Game executable",false},{"Quantum runtime",false},{"Quantum DLSS",false}};
+ foreach(var key in new[]{"Game executable","Quantum runtime","Quantum DLSS","done"}){
+  var expectedStep=key=="Game executable"?"Choose game":key=="Quantum runtime"?"Get runtime":key=="Quantum DLSS"?"Review setup":"Play";
+  if(NextAction(testChecks)!=expectedStep)throw new Exception("Incorrect setup step");
+  if(key!="done")testChecks[key]=true;
+ }
+ var demo=Path.Combine(Path.GetFullPath("fixture"),"detect");
+ Directory.CreateDirectory(Path.Combine(demo,"game"));
+ File.WriteAllText(Path.Combine(demo,"game","game_scarlett_master.exe"),"fixture");
+ if(GamePath(demo)!=Path.Combine(demo,"game"))throw new Exception("Parent game discovery");
+ try{LayerPath(2,demo);throw new Exception("Invalid runtime accepted");}catch(InvalidDataException){}
+ var installer=new LayerUpdates.Asset{name="Vice-6-Setup-3.1.0.exe",size=1,digest="sha256:"+new string('a',64),browser_download_url="https://github.com/QuantumOfficial2025/Vice-6/releases/download/v3.1.0/Vice-6-Setup-3.1.0.exe"};
+ var liveRelease=new LayerUpdates.Release{tag_name="v3.1.0",assets=new[]{installer}};
+ if(LayerUpdates.LauncherVersion(liveRelease)!="3.1.0")throw new Exception("Launcher version detection");
+ installer.digest=null;
+ try{LayerUpdates.LauncherVersion(liveRelease);throw new Exception("Unverified installer accepted");}catch(InvalidDataException){}
+ Console.WriteLine("Setup steps, folder discovery and launcher updates passed");
  w.opt=new int[7];w.driving=w.overlay=w.quantum=false;w.gen=false;w.stream=1;
    w.layer=2;w.house=true;w.tuned=w.saved=true;w.hscale=0;w.interpolate=true;if(w.Plan().EnvironmentVariables["LARP_FRAME_GENERATOR"]!="fsr"||w.Plan().EnvironmentVariables["LARP_FRAME_GENERATION"]!="2x")throw new Exception("FSR FG regression");w.interpolate=false;
  var plan=w.Plan().EnvironmentVariables;if(plan["LARP_SUBRENDER_WORKERS"]!="8"||plan["LARP_UPSCALER"]!="fsr"||plan["LARP_FRAME_RATE"]!="60"||plan["LARP_FRAME_GENERATION"]!="off"||plan["LARP_UPSCALER_SCALE"]!="0.5"||plan["LARP_MFG_UNLOCKER"]!=null)throw new Exception("House settings failed");
@@ -87,9 +104,9 @@ class UpdateTests {
   if(latest.tag_name!="v0.7.3"||LayerUpdates.Parse("0.7.0")>=LayerUpdates.Parse("0.7.3"))throw new Exception("VODKA stable release regression");
   var a=new LayerUpdates.Asset{name="larp-v1.3.1-windows-FULL.zip",size=3,digest="sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",browser_download_url="https://github.com/larpcity/larp/releases/download/v1.3.1/larp-v1.3.1-windows-FULL.zip"};
   var r=new LayerUpdates.Release{tag_name="v1.3.1",assets=new[]{new LayerUpdates.Asset{name="larp-v1.3.1-windows-UPDATE.zip"},a}};
-  var qa=new LayerUpdates.Asset{name="Quantum-0.2-win64.zip",size=42,digest="sha256:"+new string('a',64),browser_download_url="https://github.com/QuantumOfficial2025/Vice-6/releases/download/v3.0.1/Quantum-0.2-win64.zip"};
+  var qa=new LayerUpdates.Asset{name="Quantum-0.2-win64.zip",size=42,digest="sha256:"+new string('a',64),browser_download_url="https://github.com/QuantumOfficial2025/Vice-6/releases/download/v3.1.0/Quantum-0.2-win64.zip"};
   string qv;
-  if(LayerUpdates.Choose(3,"QuantumOfficial2025/Vice-6",new LayerUpdates.Release{tag_name="v3.0.1",assets=new[]{qa}},out qv)!=qa||qv!="0.2")throw new Exception("Quantum version selection failed");
+  if(LayerUpdates.Choose(3,"QuantumOfficial2025/Vice-6",new LayerUpdates.Release{tag_name="v3.1.0",assets=new[]{qa}},out qv)!=qa||qv!="0.2")throw new Exception("Quantum version selection failed");
   string v;if(LayerUpdates.Choose(0,"larpcity/larp",r,out v)!=a)throw new Exception("Asset selection");
   r.prerelease=true;
   try{LayerUpdates.Choose(0,"larpcity/larp",r,out v);throw new Exception("Prerelease allowed");}catch(InvalidDataException){}
