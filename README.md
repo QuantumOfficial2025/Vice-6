@@ -4,7 +4,7 @@
 
 [**Join the Vice 6 Discord**](https://discord.gg/UhNYuaXheb) · [Download the latest installer](https://github.com/QuantumOfficial2025/Vice-6/releases/latest) · [Report an issue](https://github.com/QuantumOfficial2025/Vice-6/issues/new)
 
-**Vice 6** is an unofficial GTA 6 PC Port by DriizzyyB. Its Windows x64 launcher runs your own Xbox Series X|S copy through a compatibility layer. Choose Quantum, VODKA, LarpCity or Larp AMD from the Play screen, adjust image quality and check frame times during a session.
+**Vice 6** is an unofficial GTA 6 PC Port by DriizzyyB. Its Windows x64 launcher runs your own Xbox Series X|S copy through a compatibility layer. Choose Quantum or VODKA from the Play screen, adjust image quality and check frame times during a session.
 
 **Quantum** is the bundled Direct3D 12 runtime, based on [VODKA by skuza](https://github.com/skuza-oss/vodka). It adjusts background pipeline compilation when frame times rise. You can also prepare known pipelines before launch. Quantum currently relies on graphics libraries from a configured VODKA installation.
 
@@ -20,27 +20,37 @@
 
 ## Installation
 
-1. Download Vice-6-Setup-3.1.0.exe from Releases. This build is unsigned. Compare its SHA-256 with SHA256SUMS.txt using Get-FileHash in PowerShell.
+1. Download Vice-6-Setup-4.0.0.exe from Releases. This build is unsigned. Compare its SHA-256 with SHA256SUMS.txt using Get-FileHash in PowerShell.
 2. Choose an empty application folder and a separate cache folder. Defaults are %LOCALAPPDATA%\Programs\Vice 6 and %LOCALAPPDATA%\Vice 6\Cache. An SSD is recommended. Setup adds a Start menu shortcut and can add a desktop shortcut.
-3. Open Game files and select the folder containing game_scarlett_master.exe. Point the VODKA entry at your configured installation. Select Quantum on Play, review any missing components and choose a profile.
+3. Open Files and select the folder containing game_scarlett_master.exe. Point the VODKA entry at your configured installation. Select Quantum on Play, review any missing components and choose a profile.
 4. Use Updates for supported layer downloads, including Quantum. The Quantum ZIP on each release is for the updater. Players only need the installer. To update Vice 6 and the bundled Quantum build, close both applications and run the latest setup from Releases.
 
 ![Vice 6 setup](setup.png)
 
-## Community edition 3.1.0
+## Community edition 4.0.0
 
-Open **Game files** to see which files are missing. Pick your game folder or the parent containing its game subfolder. An invalid folder leaves your previous selection in place. When Quantum lacks DLSS, setup offers **Use Speed (FSR)** if the FSR loader is available.
+Open **Files** to see which files are missing. Pick your game folder or the parent containing its game subfolder. An invalid folder leaves your previous selection in place. When Quantum lacks DLSS, setup offers **Use Speed (FSR)** if the FSR loader is available.
 
 Open **Updates** to check both the launcher and layers. New launcher versions open the GitHub download page. Close Vice 6 before running the installer. The launcher never installs a new version of itself while you play.
 
-- Join the [Vice 6 Discord](https://discord.gg/UhNYuaXheb) for setup help, graphics settings and build feedback. Use **Join Discord** in Setup or the launcher sidebar. On the Community page, **Copy invite** copies the link for sharing.
+- Join the [Vice 6 Discord](https://discord.gg/UhNYuaXheb) for setup help, graphics settings and build feedback. Use **Join Discord** in Setup or the launcher header. On the Community page, **Copy invite** copies the link for sharing.
 
 - Play shows readiness, the active profile and detected runtime versions.
-- Quantum 0.2 offers adaptive pipeline scheduling and three graphics profiles. Prelaunch preparation can only warm known pipelines. New areas can still stutter. No frame rate is guaranteed.
+- Updates, rollback and launch checks now cover only Quantum and VODKA. Older selections fall back to VODKA. Vice 6 leaves other installation folders intact.
+- **Quantum 0.3** reuses memory for tracking modified pages during command submission. It skips redundant scans and sorting for ordered ranges. It also responds to bursts of late frames by reducing speculative compilation while keeping requested jobs eligible.
+- **Precompile before launch** uses up to four preparation workers. It warms known pipelines and starts the game after a successful preparation report. New scenes can still need additional compilation.
 - Shader files are separated by runtime under your cache folder. Changing locations starts a fresh cache and leaves existing files untouched. Recovery uses an isolated cache.
 - Community lets you review and copy a support report. Remove personal details before posting. Include the runtime version, graphics card, location in the game and steps to reproduce. Never attach game files or saves.
 
 Run the same installer to repair the installation or change the cache folder. To move the application, uninstall Vice 6 in Windows Settings first. Setup leaves player data, preferences, downloaded layers and caches in place.
+
+## Comparing Quantum runs
+
+Start with **Balanced** on an RTX card. **Clarity** increases output resolution. **Sprint** uses DLSS Ultra Performance at 1664×936 and can soften fine detail. **Speed** uses FSR at 1280×720. Quantum disables frame generation for these profiles. A 60 FPS cap gives the scheduler a 16.7 ms budget per frame. Selecting 30 FPS gives it 33.3 ms.
+
+Use the same save, route and weather after warmup. The Quantum page records 120 consecutive frames with at least 1,000 draws per frame outside startup. This filter can still include loading. It shows the 95th and 99th percentile intervals, frames over 33.3 ms and stalls of 100 ms or longer. The last ten samples form a 1,200-frame comparison for each profile, cap and scheduling setting.
+
+CPU preparation, GPU waits, pipeline waits, frame waits and presentation are average counters. They can overlap. Pressure counts sampled frames where the runtime requested lower streaming detail. Inspect these alongside the video memory budget in Diagnostics. Comparing generated output against rendered FPS can be misleading. No gameplay speedup or fixed frame rate is guaranteed.
 
 ## Release announcements
 

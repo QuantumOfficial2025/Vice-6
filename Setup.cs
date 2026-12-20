@@ -12,7 +12,7 @@ using P=System.IO.Path;
 
 [assembly:AssemblyTitle("Vice 6 Setup")]
 [assembly:AssemblyCompany("DriizzyyB")]
-[assembly:AssemblyVersion("3.1.0.0")]
+[assembly:AssemblyVersion("4.0.0.0")]
 class Setup:Window{
  static Brush B(string hex){return (Brush)new BrushConverter().ConvertFromString("#"+hex);}
  StackPanel content;
@@ -33,15 +33,15 @@ class Setup:Window{
   var t=new TextBlock{Text=s,FontSize=size,Foreground=B(color),FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,Margin=new Thickness(0,top,0,0),TextWrapping=TextWrapping.Wrap};parent.Children.Add(t);return t;
  }
  static Button ButtonAt(Panel p,string name,bool primary){
-  var b=new Button{Content=name,Width=primary?174:110,Height=42,Margin=new Thickness(0,0,10,0),FontWeight=FontWeights.SemiBold,FontSize=15,Foreground=B(primary?"101317":"F6F4EF"),Background=B(primary?"FF9778":"293039"),BorderThickness=new Thickness(0),Cursor=System.Windows.Input.Cursors.Hand};
-  var f=new FrameworkElementFactory(typeof(Border));f.SetValue(Border.CornerRadiusProperty,new CornerRadius(5));f.SetValue(Border.BackgroundProperty,new TemplateBindingExtension(Control.BackgroundProperty));
+  var b=new Button{Content=name,Width=primary?174:110,Height=42,Margin=new Thickness(0,0,10,0),FontWeight=FontWeights.SemiBold,FontSize=15,Foreground=B(primary?"0D0F1D":"F6F4EF"),Background=B(primary?"FF92B8":"282D47"),BorderThickness=new Thickness(0),Cursor=System.Windows.Input.Cursors.Hand};
+  var f=new FrameworkElementFactory(typeof(Border));f.SetValue(Border.CornerRadiusProperty,new CornerRadius(9));f.SetValue(Border.BackgroundProperty,new TemplateBindingExtension(Control.BackgroundProperty));
   var c=new FrameworkElementFactory(typeof(ContentPresenter));c.SetValue(VerticalAlignmentProperty,VerticalAlignment.Center);c.SetValue(HorizontalAlignmentProperty,HorizontalAlignment.Center);f.AppendChild(c);b.Template=new ControlTemplate(typeof(Button)){VisualTree=f};
   b.MouseEnter+=(s,e)=>b.Opacity=.85;b.MouseLeave+=(s,e)=>b.Opacity=1;p.Children.Add(b);return b;
  }
  TextBox LocationRow(string label,string current,bool locked){
   Text(content,label,12,"B2BBC5",true,13);
   var row=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,5,0,0)};content.Children.Add(row);
-  var value=new TextBox{Text=current,Width=617,Height=38,Margin=new Thickness(0,0,12,0),VerticalContentAlignment=VerticalAlignment.Center,Padding=new Thickness(10,0,10,0),FontSize=14,Foreground=B("F6F4EF"),Background=B("1D232B"),BorderBrush=B("374351"),IsReadOnly=locked};
+  var value=new TextBox{Text=current,Width=617,Height=38,Margin=new Thickness(0,0,12,0),VerticalContentAlignment=VerticalAlignment.Center,Padding=new Thickness(10,0,10,0),FontSize=14,Foreground=B("F6F4EF"),Background=B("191C30"),BorderBrush=B("414865"),IsReadOnly=locked};
   row.Children.Add(value);
   var browse=ButtonAt(row,"Browse…",false);browse.Height=38;browse.IsEnabled=!locked;browse.Opacity=locked?.45:1;
   browse.Click+=(s,e)=>{using(var dlg=new System.Windows.Forms.FolderBrowserDialog{Description=label,SelectedPath=value.Text}){
@@ -62,27 +62,27 @@ class Setup:Window{
  }
  Setup(){
   Icon=Coast.Logo;Title="Vice 6 Setup";SizeToContent=SizeToContent.WidthAndHeight;ResizeMode=ResizeMode.CanMinimize;WindowStartupLocation=WindowStartupLocation.CenterScreen;
-  FontFamily=new FontFamily("Segoe UI");Background=B("101317");UseLayoutRounding=true;
-  shell=new Grid{Width=806,Height=636,Background=Background};Content=new Viewbox{Child=shell,StretchDirection=StretchDirection.DownOnly,MaxHeight=Math.Max(320,SystemParameters.WorkArea.Height-55),MaxWidth=SystemParameters.WorkArea.Width-25};
-  var cover=new StackPanel{Height=166,Background=Coast.Draw(),VerticalAlignment=VerticalAlignment.Top};shell.Children.Add(cover);
-  var lockup=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(28,20,0,0)};cover.Children.Add(lockup);
+  FontFamily=new FontFamily("Segoe UI");Background=B("0D0F1D");UseLayoutRounding=true;
+  shell=new Grid{Width=806,Height=666,Background=Background};Content=new Viewbox{Child=shell,StretchDirection=StretchDirection.DownOnly,MaxHeight=Math.Max(320,SystemParameters.WorkArea.Height-55),MaxWidth=SystemParameters.WorkArea.Width-25};
+  var cover=new StackPanel{Height=184,Background=Coast.Draw(),VerticalAlignment=VerticalAlignment.Top};shell.Children.Add(cover);
+  var lockup=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(28,29,0,0)};cover.Children.Add(lockup);
   lockup.Children.Add(Coast.Badge(102));
   var mark=new StackPanel();lockup.Children.Add(mark);
-  Text(mark,"COMMUNITY EDITION",12,"FF9778",true,5);
+  Text(mark,"COMMUNITY LAUNCHER",12,"FF92B8",true,5);
   var logo=Text(mark,"VICE 6",47,"F6F4EF",true,3);logo.FontFamily=new FontFamily("Arial Black");logo.FontStyle=FontStyles.Italic;
-  Text(mark,"Windows x64    /    3.1.0    /    DriizzyyB",13,"F6F4EF",true,10);
-  content=new StackPanel{Margin=new Thickness(32,180,32,0)};shell.Children.Add(content);
-  folder=Preference("Path",defaultFolder);repair=Preference("Version","")=="3.1.0";
+  Text(mark,"Windows x64    /    4.0.0    /    DriizzyyB",13,"F6F4EF",true,10);
+  content=new StackPanel{Margin=new Thickness(32,202,32,0)};shell.Children.Add(content);
+  folder=Preference("Path",defaultFolder);repair=Preference("Version","")=="4.0.0";
   bool upgrade=!repair&&Preference("Version","")!="";
   title=Text(content,repair?"Repair Vice 6":upgrade?"Update Vice 6":"Install Vice 6",27,"F6F4EF",true,0);
-  detail=Text(content,"Includes Vice 6 and Quantum 0.2. You’ll need your own game files and a configured VODKA installation for Quantum. Close the launcher and any running game before setup.",15,"C3C9D0",false,7);
-  installPath=LocationRow(repair?"INSTALL LOCATION   /   Uninstall first to move Vice 6":"INSTALL LOCATION",folder,repair);
-  cachePath=LocationRow("SHADER CACHE   /   An SSD is recommended",Preference("ShaderRoot",defaultCache),false);
+  detail=Text(content,"Quantum 0.3 is included. Bring your own game files and set up VODKA for its graphics libraries. Close Vice 6 and the game before continuing.",15,"C3C9D0",false,7);
+  installPath=LocationRow(repair?"01    APPLICATION FOLDER   /   Uninstall first to move Vice 6":"01    APPLICATION FOLDER",folder,repair);
+  cachePath=LocationRow("02    SHADER CACHE   /   An SSD is recommended",Preference("ShaderRoot",defaultCache),false);
   var options=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,10,0,0)};content.Children.Add(options);
   desktop=new CheckBox{Content="Add a desktop shortcut",Foreground=B("F6F4EF"),FontSize=14,Margin=new Thickness(0,14,0,0),Width=577,IsChecked=Preference("Desktop","")=="1"};options.Children.Add(desktop);
   var reset=ButtonAt(options,"Restore defaults",false);reset.Width=162;reset.Height=34;
   reset.Click+=(s,e)=>{if(!repair)installPath.Text=defaultFolder;cachePath.Text=defaultCache;desktop.IsChecked=false;};
-  progress=new ProgressBar{Height=5,Margin=new Thickness(0,10,0,0),Foreground=B("83D9B4"),Background=B("293039"),Visibility=Visibility.Hidden};content.Children.Add(progress);
+  progress=new ProgressBar{Height=5,Margin=new Thickness(0,10,0,0),Foreground=B("66E9D0"),Background=B("282D47"),Visibility=Visibility.Hidden};content.Children.Add(progress);
   var foot=new StackPanel{VerticalAlignment=VerticalAlignment.Bottom,Margin=new Thickness(32,0,32,20)};shell.Children.Add(foot);
   var row=new StackPanel{Orientation=Orientation.Horizontal};foot.Children.Add(row);
   next=ButtonAt(row,repair?"Repair":upgrade?"Update":"Install",true);close=ButtonAt(row,"Cancel",false);
@@ -137,8 +137,8 @@ class Setup:Window{
      try{Destination(bad);return 2;}catch(IOException){}catch(ArgumentException){}
     }
     if(Destination(@"D:\Apps and Games\Vice 6\")!=@"D:\Apps and Games\Vice 6")return 3;
-    var app=new Application();var w=new Setup();w.installPath.Text=@"%LOCALAPPDATA%\Programs\Vice 6";w.cachePath.Text=@"%LOCALAPPDATA%\Vice 6\Cache";w.shell.Measure(new Size(806,636));w.shell.Arrange(new Rect(0,0,806,636));w.shell.UpdateLayout();
-    var bmp=new RenderTargetBitmap(806,636,96,96,PixelFormats.Pbgra32);bmp.Render(w.shell);
+    var app=new Application();var w=new Setup();w.installPath.Text=@"%LOCALAPPDATA%\Programs\Vice 6";w.cachePath.Text=@"%LOCALAPPDATA%\Vice 6\Cache";w.shell.Measure(new Size(806,666));w.shell.Arrange(new Rect(0,0,806,666));w.shell.UpdateLayout();
+    var bmp=new RenderTargetBitmap(806,666,96,96,PixelFormats.Pbgra32);bmp.Render(w.shell);
     var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));using(var file=File.Create("setup-preview.png"))png.Save(file);
     var test=P.Combine(Environment.CurrentDirectory,Guid.NewGuid().ToString("N")+".msi");try{Extract(test);}finally{File.Delete(test);}return 0;
    }

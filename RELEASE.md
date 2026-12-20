@@ -1,10 +1,8 @@
-### What’s new
+## Vice 6 4.0.0 · Quantum 0.3
 
-- **Guided setup** shows which game archives, runtime or graphics libraries are missing. Pick the game folder or its parent. Invalid selections keep your previous folder.
-- **Launcher updates** now appear alongside the compatibility layers. Open the latest release from Updates, or follow the installer prompt on Play.
-- **Quantum setup** offers the Speed profile when DLSS is missing and the FSR loader is available. This release keeps Quantum 0.2.
-- **Community announcements** now link directly to the Windows installer, version notes and release history.
+- Choose between Quantum and VODKA from a redesigned Play screen. Older selections fall back to VODKA. Existing layer folders stay in place.
+- Quantum reuses memory during command submission and avoids repeat scans of ordered page ranges. Adaptive scheduling responds to bursts of slow frames.
+- Compare four graphics profiles at 30 or 60 FPS with frame generation off. The new Sprint profile uses DLSS Ultra Performance.
+- Track frame preparation, GPU and pipeline waits, presentation and texture pressure in the Quantum tab. Prelaunch preparation now uses up to four workers.
 
-Close Vice 6 and the running game before updating. Download **Vice-6-Setup-3.1.0.exe** and keep your current folders. The separate Quantum ZIP is for the updater. The installer is unsigned.
-
-Bring your own game files. Quantum still needs a configured VODKA installation. [Join the Vice 6 Discord](https://discord.gg/UhNYuaXheb) for setup help.
+Close Vice 6 and the game, then run **Vice-6-Setup-4.0.0.exe**. Keep your existing install and cache folders. The installer is unsigned. Quantum still needs a configured VODKA installation. The separate ZIP is for runtime updates. Game files are not included. Gameplay performance varies.

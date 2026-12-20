@@ -37,7 +37,7 @@ partial class Vice {
  Preparation prep=new Preparation();
  ProcessStartInfo PreparePlan(){
   var q=Plan();
-  q.Arguments="prepare-shaders \""+game.TrimEnd('\\','/')+"\" --prepare-mode full --jobs "+Math.Max(1,Math.Min(8,Environment.ProcessorCount/2));
+  q.Arguments="prepare-shaders \""+game.TrimEnd('\\','/')+"\" --prepare-mode full --jobs "+Math.Max(1,Math.Min(4,Environment.ProcessorCount/2));
   return q;
  }
  void BeginPrep(ProcessStartInfo launch){

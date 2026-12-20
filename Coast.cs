@@ -34,7 +34,7 @@ class Coast {
  using(var d=v.RenderOpen()){
  Action<Brush,double,double,double,double> box=(b,x,y,w,h)=>d.DrawRectangle(b,null,new Rect(x,y,w,h));
  Action<Brush,string> path=(b,s)=>d.DrawGeometry(b,null,Geometry.Parse(s));
- var sky=G("45277C","FF9677");sky.GradientStops.Add(new GradientStop(C("EC527F"),.55));
+ var sky=G("232C70","FFBA86");sky.GradientStops.Add(new GradientStop(C("CA4B91"),.55));
  box(sky,0,0,1100,270);
  for(int i=0;i<130;i++)box(B("26FFD3B4"),r.Next(1100),r.Next(210),r.Next(7,124),r.Next(1,4));
  d.DrawEllipse(new RadialGradientBrush(C("AAFFB55B"),C("00FF9652")),null,new Point(756,146),291,263);
@@ -69,9 +69,9 @@ class Coast {
  d.Pop();d.Pop();};
  palm(981,34,1.19);palm(1088,141,.72);palm(496,138,.68);palm(570,221,.39);palm(256,44,1.1);
  for(int i=0;i<7;i++){int x=603+r.Next(115),y=47+r.Next(55);d.PushTransform(new TranslateTransform(x,y));path(ink,"M0,0 Q6,0 10,4 Q14,-1 22,-2 Q15,0 10,7 Q6,2 0,0");d.Pop();}
- var shade=new LinearGradientBrush(C("FF121022"),C("00121022"),0);shade.GradientStops.Add(new GradientStop(C("EC121022"),.24));shade.GradientStops.Add(new GradientStop(C("00121022"),.65));box(shade,0,0,1100,360);
+ var shade=new LinearGradientBrush(C("FF101328"),C("00101328"),0);shade.GradientStops.Add(new GradientStop(C("F0101328"),.32));shade.GradientStops.Add(new GradientStop(C("00101328"),.65));box(shade,0,0,1100,360);
  }
- var img=new RenderTargetBitmap(1650,540,144,144,PixelFormats.Pbgra32);img.Render(v);img.Freeze();return new ImageBrush(img){Stretch=Stretch.Fill};
+ var img=new RenderTargetBitmap(1650,540,144,144,PixelFormats.Pbgra32);img.Render(v);img.Freeze();return new ImageBrush(img){Stretch=Stretch.UniformToFill,AlignmentY=AlignmentY.Center};
  }
 }
 

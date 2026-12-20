@@ -11,8 +11,8 @@ using System.Windows.Controls;
 using P=System.IO.Path;
 
 internal static class LayerUpdates {
- internal static readonly string[] Names={"LarpCity","Larp AMD","VODKA","Quantum"};
- internal static readonly string[] Repos={"larpcity/larp","iceboerg00/larp-amd","skuza-oss/vodka"};
+ internal static readonly string[] Names={null,null,"VODKA","Quantum"};
+ internal const string VodkaRepo="skuza-oss/vodka";
  internal sealed class Asset { public string name{get;set;} public long size{get;set;} public string digest{get;set;} public string browser_download_url{get;set;} }
  internal sealed class Release { public bool draft{get;set;} public bool prerelease{get;set;} public string tag_name{get;set;} public Asset[] assets{get;set;} }
  internal static Version Parse(string s){
@@ -21,10 +21,11 @@ internal static class LayerUpdates {
   return new Version(v.Major,v.Minor,Math.Max(0,v.Build),Math.Max(0,v.Revision));
  }
  internal static string Local(int i,string root){
-  if(!File.Exists(P.Combine(root,new[]{@"bin\larp.exe",@"bin\larp.exe","vodka.exe","Quantum.exe"}[i])))return "Missing";
-  var file=P.Combine(root,new[]{"BUILD.txt","BUILD.txt","CHANGELOG.md","NOTICE.txt"}[i]);
+  if(i!=2&&i!=3)throw new ArgumentOutOfRangeException("i");
+  if(!File.Exists(P.Combine(root,i==2?"vodka.exe":"Quantum.exe")))return "Missing";
+  var file=P.Combine(root,i==2?"CHANGELOG.md":"NOTICE.txt");
   if(!File.Exists(file))return "Unknown";
-  var match=Regex.Match(string.Join("\n",File.ReadLines(file).Take(6)),new[]{@"^LarpCity v([\d.]+)",@"tag amd-([\d.]+)",@"^## v?([\d.]+)",@"^Quantum ([\d.]+)"}[i],RegexOptions.Multiline);
+  var match=Regex.Match(string.Join("\n",File.ReadLines(file).Take(12)),i==2?@"^##\s+v?([\d.]+)":@"^Quantum ([\d.]+)",RegexOptions.Multiline);
   return match.Success?match.Groups[1].Value:"Unknown";
  }
  internal static string Repo(string s){
@@ -36,7 +37,7 @@ internal static class LayerUpdates {
   for(int hop=0;hop<5;hop++){
    var u=new Uri(url);
    if(u.Scheme!="https"||!u.IsDefaultPort||u.UserInfo!=""||!new[]{"api.github.com","github.com","release-assets.githubusercontent.com","objects.githubusercontent.com"}.Contains(u.Host))throw new InvalidDataException("Unexpected download host");
-   var q=(HttpWebRequest)WebRequest.Create(u);q.UserAgent="Vice6-Updater/3.1.0";q.CachePolicy=new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);q.Headers["Cache-Control"]="no-cache";q.AllowAutoRedirect=false;q.Timeout=20000;q.ReadWriteTimeout=30000;
+   var q=(HttpWebRequest)WebRequest.Create(u);q.UserAgent="Vice6-Updater/4.0.0";q.CachePolicy=new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);q.Headers["Cache-Control"]="no-cache";q.AllowAutoRedirect=false;q.Timeout=20000;q.ReadWriteTimeout=30000;
    var r=(HttpWebResponse)q.GetResponse();
    if(r.StatusCode==HttpStatusCode.OK)return r;
    using(r){if((int)r.StatusCode<300||(int)r.StatusCode>=400||r.Headers["Location"]==null)throw new InvalidDataException("Unexpected HTTP response");url=new Uri(u,r.Headers["Location"]).AbsoluteUri;}
@@ -45,9 +46,9 @@ internal static class LayerUpdates {
  }
  internal static Asset Choose(int i,string repo,Release r,out string version){
   if(r==null||r.draft||r.prerelease||r.tag_name==null)throw new InvalidDataException("No stable release");
-  version=Regex.Replace(r.tag_name,i==1?"^amd-":"^v","");
+  version=Regex.Replace(r.tag_name,"^v","");
   Parse(version);
-  var expected=new[]{"larp-v"+version+"-windows-FULL.zip","larp-amd-"+version+".zip","vodka-win64.zip","Quantum-win64.zip"}[i];
+  var expected=i==2?"vodka-win64.zip":"Quantum-win64.zip";
   if(i==3&&repo.Equals("QuantumOfficial2025/Vice-6",StringComparison.OrdinalIgnoreCase)){
    var matches=(r.assets??new Asset[0]).Where(x=>x!=null&&Regex.IsMatch(x.name??"",@"\AQuantum-\d+\.\d+(?:\.\d+)?-win64\.zip\z")).ToArray();
    if(matches.Length!=1)throw new InvalidDataException("Expected one versioned Quantum package");
@@ -81,8 +82,8 @@ internal static class LayerUpdates {
   Release best=null;Version highest=null;
   foreach(var r in releases??new Release[0]){
    if(r==null||r.draft||r.prerelease||r.tag_name==null)continue;
-   if(i==1&&!r.tag_name.StartsWith("amd-"))continue;
-   var tag=Regex.Replace(r.tag_name,i==1?"^amd-":"^v","");
+
+   var tag=Regex.Replace(r.tag_name,"^v","");
    Version number;
    try{number=Parse(tag);}catch(InvalidDataException){continue;}
    if(highest==null||number>highest){highest=number;best=r;}
@@ -108,7 +109,7 @@ internal static class LayerUpdates {
   return ver;
  }
  internal static string Check(int i,string root,string dir,string custom,Action<string> report,Action<string,string,Asset> install,Release known=null){
-  var repo=i==3?Repo(custom):Repos[i];
+  var repo=i==3?Repo(custom):VodkaRepo;
   var local=Local(i,root);
   var release=known??Latest(i,repo);
   string v;var a=Choose(i,repo,release,out v);
@@ -134,7 +135,7 @@ partial class Vice {
  string repoFile{get{return P.Combine(folder,"quantum-repo.txt");}}
  string QuantumRepo(){return File.Exists(repoFile)?File.ReadAllText(repoFile).Trim():"QuantumOfficial2025/Vice-6";}
  readonly string[] active=new string[4],pending=new string[4];
- string Original(int i){return i==3?P.Combine(AppDomain.CurrentDomain.BaseDirectory,"Quantum"):paths[i];}
+ string Original(int i){return i==3?P.Combine(AppDomain.CurrentDomain.BaseDirectory,"Quantum"):vodkaPath;}
  string Store(int i){return LayerInstall.Store(folder,i,Original(i));}
  string Active(int i){return active[i]??Original(i);}
  void ReadRuntime(int i){active[i]=LayerInstall.Active(Store(i),Original(i));}
@@ -148,7 +149,7 @@ partial class Vice {
  }
  void FinishInstalls(){
   if(proc!=null||!pending.Any(x=>x!=null))return;
-  for(int i=0;i<4;i++)if(pending[i]!=null&&!LayerInstall.Busy(i)){
+  for(int i=2;i<4;i++)if(pending[i]!=null&&!LayerInstall.Busy(i)){
    try{Activate(i,pending[i]);}catch(Exception e){pending[i]=null;Report(i,"Activation failed   /   "+e.Message);}
   }
  }
@@ -181,8 +182,8 @@ partial class Vice {
    }catch(Exception){launcherStatus="Could not check GitHub. Try again later.";newLauncher=false;}
    if(launcherLabel!=null)launcherLabel.Text=launcherStatus;
    if(page==0&&!preparing)ShowPage(0);
-   var roots=Enumerable.Range(0,4).Select(Active).ToArray();
-   for(int j=0;j<4;j++){
+   var roots=new[]{null,null,Active(2),Active(3)};
+   for(int j=2;j<4;j++){
     int i=j;
     try{
      if(pending[i]!=null)continue;
@@ -214,13 +215,13 @@ partial class Vice {
   Btn(row,File.Exists(offFile)?"Auto-update off":"Auto-update on",()=>{Directory.CreateDirectory(folder);if(File.Exists(offFile)){File.Delete(offFile);CheckLayers();}else File.WriteAllText(offFile,"off");ShowPage(4);},false,!File.Exists(offFile));
   Btn(row,"Open downloads",()=>{Directory.CreateDirectory(DownloadDir);Open(DownloadDir);});
   var head=Cols(p,3,21);foreach(var h in new[]{"LAYER","INSTALLED","AVAILABLE VERSION   /   STATUS"})T(head,h,12,muted,true);
-  for(int i=0;i<4;i++){
+  for(int i=2;i<4;i++){
    var line=Cols(p,3,15);T(line,LayerUpdates.Names[i],16,white,true);
    string version;try{version=LayerUpdates.Local(i,Active(i));}catch{version="Unreadable";}
    installedLabels[i]=T(line,version,15,white);updateLabels[i]=T(line,updateState[i],14,mint);updateLabels[i].ToolTip=updateState[i];
   }
   var restore=Stack(p,true);restore.Margin=M(16);T(restore,"Restore previous",14,muted,true).Width=160;
-  for(int j=0;j<4;j++){int idx=j;Btn(restore,LayerUpdates.Names[idx],()=>Restore(idx)).IsEnabled=File.Exists(P.Combine(Store(idx),"active.txt"));}
+  for(int j=2;j<4;j++){int idx=j;Btn(restore,LayerUpdates.Names[idx],()=>Restore(idx)).IsEnabled=File.Exists(P.Combine(Store(idx),"active.txt"));}
   T(p,"Restoring a version turns off startup updates. Your original folders are preserved.",13,muted,false,6);
   T(p,"Quantum release repository",16,white,true,24);
   T(p,"Vice 6 releases include Quantum. Custom feeds must publish Quantum-win64.zip. Clear to disconnect.",14,muted,false,6);

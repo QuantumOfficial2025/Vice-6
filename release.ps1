@@ -3,7 +3,7 @@ param([switch]$Publish,[switch]$RuntimeReady)
 $ErrorActionPreference='Stop'
 $PSNativeCommandUseErrorActionPreference=$true
 Set-Location $PSScriptRoot
-$v='3.1.0'
+$v='4.0.0'
 $repo='QuantumOfficial2025/Vice-6'
 $files=@('Vice.cs','Community.cs','Coast.cs','Setup.cs','Updates.cs','Install.cs','QuantumUI.cs','Prepare.cs','Test.cs','Fake.cs','build.ps1','test.ps1','package.ps1','runtime.ps1','release.ps1','assets.ps1','trial.ps1','README.md','NOTICE.txt','Quantum-source.zip','vice.ico','icon.ps1','Vice-6-Discord.png','launcher.png','setup.png','AGENTS.md','RELEASE.md','.github/workflows/discord.yml','announce.py','test_announce.py')
 if($Publish){

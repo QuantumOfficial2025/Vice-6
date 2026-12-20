@@ -9,7 +9,7 @@ using P=System.IO.Path;
 
 internal static class LayerInstall {
  internal static bool Busy(int i){
-  foreach(var name in new[]{i<2?"larp":i==2?"vodka":"Quantum"}){
+  foreach(var name in new[]{i==2?"vodka":"Quantum"}){
    var ps=Process.GetProcessesByName(name);
    foreach(var p in ps)p.Dispose();
    if(ps.Length>0)return true;
@@ -82,9 +82,9 @@ internal static class LayerInstall {
  }
  internal static void Validate(int i,string path,string version){
   if(LayerUpdates.Local(i,path)!=version)throw new InvalidDataException("Package version mismatch");
-  var bin=i<2?P.Combine(path,"bin"):path;
+  var bin=path;
   string[] files=i==3?new[]{"Quantum.exe",@"D3D12\D3D12Core.dll"}:
-   new[]{i==2?"vodka.exe":"larp.exe",@"D3D12\D3D12Core.dll",@"fsr\amd_fidelityfx_loader_dx12.dll",@"dlss\nvngx_dlss.dll"};
+   new[]{"vodka.exe",@"D3D12\D3D12Core.dll",@"fsr\amd_fidelityfx_loader_dx12.dll",@"dlss\nvngx_dlss.dll"};
   if(i==2)files=files.Concat(new[]{"SDL3.dll",@"mfg\MFGUnlocker.dll",@"streamline\sl.interposer.dll",@"fsr\amd_fidelityfx_upscaler_dx12.dll",@"fsr\amd_fidelityfx_framegeneration_dx12.dll"}).ToArray();
   foreach(var file in files){
    using(var f=File.OpenRead(P.Combine(bin,file)))if(f.ReadByte()!=77||f.ReadByte()!=90)throw new InvalidDataException("Invalid binary: "+file);
@@ -101,7 +101,7 @@ internal static class LayerInstall {
     if(!LayerUpdates.Valid(zip,asset))throw new InvalidDataException("ZIP checksum mismatch");
     Unpack(f,stage);
    }
-   var src=i==0&&Directory.Exists(P.Combine(stage,"Larp"))?P.Combine(stage,"Larp"):stage;
+   var src=stage;
    if(i==3&&Directory.Exists(P.Combine(stage,"Quantum")))src=P.Combine(stage,"Quantum");
    if(i>=2){
     foreach(string component in i==3?new[]{"D3D12"}:new[]{"D3D12","dlss","dlss-int8","fsr","mfg","streamline","xess"}){

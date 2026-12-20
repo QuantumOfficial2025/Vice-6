@@ -11,45 +11,37 @@ using P=System.IO.Path;
 using System.Text.RegularExpressions;
 
 partial class Vice {
- const string Build="3.1.0";
+ const string Build="4.0.0";
  Grid shell;
  StackPanel menu;
  ScrollViewer viewport;
- static readonly string[] sections={"Play","Graphics","Game files","Diagnostics","Updates","Quantum","Community"};
- static readonly string[] icons={"\uE768","\uE7F4","\uE8B7","\uE9D9","\uE895","\uE945","\uE716"};
+ static readonly string[] sections={"Play","Graphics","Files","Diagnostics","Updates","Quantum","Community"};
  void DrawShell(){
-  Icon=Coast.Logo;shell=new Grid{Background=B(dark)};
-  shell.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(202)});
-  shell.ColumnDefinitions.Add(new ColumnDefinition());
-  var rail=new DockPanel{Background=B("101317")};
-  shell.Children.Add(rail);
-  var end=new StackPanel{Margin=new Thickness(21,0,0,23)};
-  DockPanel.SetDock(end,Dock.Bottom);rail.Children.Add(end);
-  var join=Btn(end,"Join Discord  ↗",Coast.JoinDiscord,false,false,160);
-  join.Background=B("505AD7");join.Margin=new Thickness(0,0,0,15);join.ToolTip=Coast.Invite;
-  T(end,"VICE 6    /    "+Build,12,white,true);
-  T(end,"By DriizzyyB",13,muted,false,5);
-  menu=new StackPanel{Margin=new Thickness(12,20,12,0)};
-  rail.Children.Add(new ScrollViewer{Content=menu,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled});
+  Icon=Coast.Logo;
+  shell=new Grid{Background=B(dark)};
+  shell.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});
+  shell.RowDefinitions.Add(new RowDefinition());
+  var bar=new DockPanel{Background=B("121423"),Height=76,LastChildFill=true};
+  shell.Children.Add(bar);
+  var identity=Stack(bar,true);identity.Margin=new Thickness(20,0,16,0);
+  identity.Children.Add(Coast.Badge(42));
+  var brand=Stack(identity);brand.VerticalAlignment=VerticalAlignment.Center;
+  var word=T(brand,"VICE 6",21,white,true);word.FontStyle=FontStyles.Italic;word.FontFamily=new FontFamily("Arial Black");
+  T(brand,"BUILD   "+Build,10,pink,true);
+  var social=Stack(bar,true);DockPanel.SetDock(social,Dock.Right);social.Margin=new Thickness(8,0,14,0);
+  var join=Btn(social,"Discord  ↗",Coast.JoinDiscord);join.Background=B("515CDA");join.Height=36;join.ToolTip=Coast.Invite;
+  menu=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center};
+  bar.Children.Add(new Viewbox{Child=menu,StretchDirection=StretchDirection.DownOnly});
   viewport=new ScrollViewer{Content=body,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Auto};
-  Grid.SetColumn(viewport,1);shell.Children.Add(viewport);Content=shell;
+  Grid.SetRow(viewport,1);shell.Children.Add(viewport);Content=shell;
  }
  void DrawMenu(){
   menu.Children.Clear();
-  var identity=Stack(menu,true);identity.Margin=new Thickness(5,0,0,25);identity.Children.Add(Coast.Badge(51));var brand=Stack(identity);brand.VerticalAlignment=VerticalAlignment.Center;
-  var logo=T(brand,"VICE 6",24,white,true);logo.FontFamily=new FontFamily("Arial Black");logo.FontStyle=FontStyles.Italic;
-  T(brand,"COMMUNITY EDITION",9,pink,true,1);
-  foreach(int id in new[]{0,1,5,2,4,3,6}){
+  foreach(int id in new[]{0,Q?5:1,2,3,4,6}){
    int k=id;
-   if(k==0||k==2||k==6){var label=T(menu,k==0?"GAME":k==2?"MANAGE":"SUPPORT",11,muted,true);label.Margin=new Thickness(12,k==0?0:22,0,9);}
-   var b=Btn(menu,"",()=>ShowPage(k),false,k==page);
-   b.Margin=new Thickness(0,1,0,1);b.Padding=new Thickness(0,11,0,11);
-   b.Background=B(page==k?"2C2626":"101317");
-   var item=new StackPanel{Orientation=Orientation.Horizontal,Width=148};
-   var mark=T(item,icons[k],16,page==k?pink:muted);mark.FontFamily=new FontFamily("Segoe MDL2 Assets");mark.Width=31;
-   T(item,sections[k],14,page==k?pink:white,page==k);
-   b.Content=item;
-   System.Windows.Automation.AutomationProperties.SetName(b,sections[k]);
+   var b=Btn(menu,sections[k],()=>ShowPage(k),false,k==page);
+   b.Background=B(page==k?"37253F":"121423");b.FontSize=15;
+   b.Padding=new Thickness(17,10,17,10);
    b.IsEnabled=!preparing||k==5;
   }
   viewport.ScrollToTop();
@@ -60,21 +52,20 @@ partial class Vice {
  void ChooseLayer(int index){
   if(proc!=null)return;
   if(index==3)QuantumMode();
-  else{if(Q){quantum=false;Load();}layer=index;}
+  else{if(Q){quantum=false;Load();}}
   Save();ShowPage(0);
  }
  void Home(bool ok,string step){
-  var header=Stack(body,true);
-  var title=T(header,"Grand Theft Auto VI",23,white,true);title.Width=565;
-  T(header,ok?"●   Files detected":"●   Setup required",14,ok?mint:pink,true).Width=163;
-  Btn(header,"Manage files",()=>ShowPage(2));
-  var hero=Card(body,17,coast);hero.Height=231;hero.Margin=new Thickness(12,0,0,0);
-  T(hero,"PC   /   COMMUNITY LAUNCHER",12,pink,true,9);
-  var word=T(hero,"VICE 6",62,white,true,1);word.FontStyle=FontStyles.Italic;word.FontFamily=new FontFamily("Arial Black");
-  T(hero,Runtime+"    •    "+(Q?levels[quality]:House?"House":Drive?"Driving":Tuned?"RTX 2060":Native?"Saved settings":"Custom")+"    •    "+O(0),15,white,true,2);
-  var controls=Stack(hero,true);controls.Margin=M(29);
-  var play=Btn(controls,proc!=null?"Running":ok?"▶    Play":step,()=>ResolveSetup(step),true,false,170);play.FontSize=17;play.Height=46;play.IsEnabled=proc==null;
-  Btn(controls,Q?"Quantum settings":"Graphics",()=>ShowPage(Q?5:1));
+  var hero=Card(body,0,coast);hero.Height=236;hero.Margin=new Thickness(16,0,0,0);
+  T(hero,ok?"●   READY TO PLAY":"●   SETUP REQUIRED",12,ok?mint:pink,true,17);
+  var word=T(hero,"Grand Theft Auto VI",39,white,true,9);
+  word.FontFamily=new FontFamily("Segoe UI Black");
+  T(hero,Runtime+"    /    "+(Q?levels[quality]:House?"House":Drive?"Driving":Tuned?"RTX 2060":Native?"Saved settings":"Custom")+"    /    "+O(0),16,white,false,8);
+  var controls=Stack(hero,true);controls.Margin=M(27);
+  var play=Btn(controls,proc!=null?"Running":ok?"▶    Launch game":step,()=>ResolveSetup(step),true,false,190);
+  play.FontSize=16;play.Height=48;play.IsEnabled=proc==null;
+  Btn(controls,Q?"Tune Quantum":"Graphics settings",()=>ShowPage(Q?5:1));
+  Btn(controls,"Manage files",()=>ShowPage(2));
   if(!ok){
    var missing=Checks().Where(item=>!item.Value).Select(item=>item.Key).ToArray();
    var prompt=Stack(body,true);prompt.Margin=M(12);
@@ -82,26 +73,30 @@ partial class Vice {
    Btn(prompt,"View details",()=>ShowPage(2));
   }
   if(newLauncher){var update=Stack(body,true);update.Margin=M(12);T(update,launcherStatus,15,mint,true).Width=630;Btn(update,"Get installer  ↗",LatestLauncher,true);}
-  var engines=Stack(body,true);engines.Margin=M(22);
-  T(engines,"Compatibility layer",18,white,true).Width=712;
+  var engines=Stack(body,true);engines.Margin=M(18);
+  var heading=T(engines,"Compatibility layer",20,white,true);heading.Width=700;
+  engines.SizeChanged+=(sender,args)=>heading.Width=Math.Max(660,args.NewSize.Width-165);
   Btn(engines,"Check updates",()=>{ShowPage(4);CheckLayers();});
-  var pick=Cols(body,4,10);
-  foreach(int id in new[]{3,2,0,1}){
+  var pick=Cols(body,2,10);
+  foreach(int id in new[]{3,2}){
    int i=id;bool selected=i==(Q?3:layer);
    var b=Btn(pick,"",()=>ChooseLayer(i),false,selected);
-   b.Padding=new Thickness(6,13,6,13);b.BorderThickness=new Thickness(0);
-   b.IsEnabled=proc==null;
-   var s=new StackPanel{Width=166};var l=Stack(s,true);
-   T(l,LayerUpdates.Names[i],16,selected?pink:white,true).Width=140;
-   T(l,selected?"●":"○",16,selected?pink:muted);
-   T(s,VersionAt(i),13,muted,false,5);b.Content=s;
+   b.Margin=new Thickness(i==3?0:7,0,i==3?7:0,0);
+   b.Padding=new Thickness(8,17,8,17);b.IsEnabled=proc==null;
+   b.Background=B(selected?"35253F":panel);
+   var s=new StackPanel{Width=365};var l=Stack(s,true);
+   T(l,selected?"●":"○",19,selected?pink:muted,true).Width=26;
+   T(l,LayerUpdates.Names[i],19,selected?pink:white,true).Width=184;
+   var version=T(l,VersionAt(i),14,muted,true);version.Width=150;version.TextAlignment=TextAlignment.Right;
+   T(s,i==3?"Adaptive compilation and frame timing":"Saved settings and custom graphics profiles",14,white,false,6);
+   b.Content=s;
    System.Windows.Automation.AutomationProperties.SetName(b,LayerUpdates.Names[i]);
   }
   var options=Card(body,16);var metrics=Cols(options,4);
   Metric(metrics,"OUTPUT",Tuned?OutputSize:Native?"Automatic":O(1));
   Metric(metrics,"UPSCALING",Q?modes[quality]:House?"FSR "+houseModes[hscale]:Tuned?"DLSS "+choices[4][Drive?1:scale]:Native?"Saved":O(3));
   Metric(metrics,"FRAME GENERATION",Q?"Off":House?(interpolate?"FSR 2×":"Off"):Drive&&!gen?"Off":Native?"DLSS 2×":O(6));
-  Metric(metrics,Q?"BEFORE LAUNCH":"FRAME LIMIT",Q?(preload?"Precompile":"Direct launch"):Tuned?(House?"60 FPS":"30 FPS"):Native?"Automatic":O(2)+" FPS");
+  Metric(metrics,Q?"CAP   /   STARTUP":"FRAME LIMIT",Q?(target+" FPS   /   "+(preload?"Precompile":"Direct")):Tuned?(House?"60 FPS":"30 FPS"):Native?"Automatic":O(2)+" FPS");
  }
  string CommunityFile{get{return P.Combine(folder,"community-repo.txt");}}
  static void Link(string repo,string suffix){
@@ -135,7 +130,7 @@ partial class Vice {
   copy.Click+=(a,e)=>{try{Clipboard.SetText(box.Text);copy.Content="Copied";}catch(Exception err){MessageBox.Show(err.Message);}};
   report.Children.Add(box);T(report,"Review and edit before copying. Vice 6 does not send your report or attach logs.",13,muted,false,8);
   var sources=Stack(body,true);sources.Margin=M(15);T(sources,"Layer projects",14,muted,true).Width=155;
-  for(int k=0;k<3;k++){int i=k;Btn(sources,LayerUpdates.Names[i]+"  ↗",()=>Link(LayerUpdates.Repos[i],""));}
+  Btn(sources,"VODKA  ↗",()=>Link(LayerUpdates.VodkaRepo,""));Btn(sources,"Quantum  ↗",()=>Link("QuantumOfficial2025/Vice-6",""));
   Btn(sources,"Release notes",()=>Process.Start(new ProcessStartInfo("notepad.exe","\""+P.Combine(AppDomain.CurrentDomain.BaseDirectory,"README.txt")+"\""){UseShellExecute=false}));
  }
 }

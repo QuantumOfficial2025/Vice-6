@@ -1,7 +1,7 @@
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
-$ver=([System.Diagnostics.FileVersionInfo]::GetVersionInfo((Resolve-Path '.\Vice 6 3.1.0\Vice 6.exe'))).FileVersion -replace '\.0$',''
-if($ver -ne '3.1.0'){throw 'Launcher version mismatch'}
+$ver=([System.Diagnostics.FileVersionInfo]::GetVersionInfo((Resolve-Path '.\Vice 6 4.0.0\Vice 6.exe'))).FileVersion -replace '\.0$',''
+if($ver -ne '4.0.0'){throw 'Launcher version mismatch'}
 $q="Vice 6 $ver\Quantum"
 $qu=[regex]::Match((Get-Content "$q\NOTICE.txt" -First 1),'^Quantum (\d+\.\d+(?:\.\d+)?) ').Groups[1].Value
 if(!$qu){throw 'Missing version in NOTICE.txt'}

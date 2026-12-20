@@ -1,7 +1,7 @@
-Quantum 0.2 experimental Windows x64 fork by DriizzyyB, December 15 2026
+Quantum 0.3 experimental Windows x64 fork by DriizzyyB, December 20 2026
 Based on skuza VODKA 0.7.3, revision 8ae22b02f19c15bf0da60a8f0d4fb076004e88f7
 https://git.gtahub.st/skuza/vodka
-See LICENSE and upstream notices in Quantum-source.zip. Changes are in apps/larp/src/main.rs and crates/larp-gpu/src/{host.rs,host/sendprep.rs,list.rs,queue.rs,lib.rs,quantum.rs,pipeline/make.rs}.
+See LICENSE and upstream notices in Quantum-source.zip. Changes are in apps/larp/src/main.rs and crates/larp-gpu/src/{host.rs,host/sendprep.rs,list.rs,queue.rs,lib.rs,quantum.rs,watch.rs,pipeline/make.rs}.
 The GPU submission path stores up to four host-list references per list and sixteen per immediate queue batch inline, spilling larger batches to heap storage. The host frame log adds interval counts over 33.333 ms and at least 100 ms. These include loading and menus. Compare only the same scene after warmup. No performance gain is guaranteed.
 
 To rebuild from the extracted source, follow README.md for Windows dependencies. From PowerShell in the source root run
@@ -10,3 +10,7 @@ cargo build --locked --release -p larp --target x86_64-pc-windows-msvc
 Copy target\x86_64-pc-windows-msvc\release\vodka.exe to Quantum.exe beside the compiled target\shader-replace directory and your local D3D12 folder (SDK 1.620.2). The Cargo output filename is inherited.
 
 0.2 adds adaptive pipeline scheduling, inline storage for up to sixteen detached submission references and a 120-frame sampler. With QUANTUM_PACING enabled (default), P95 above 38 ms or a 100 ms stall restricts speculative in-world compilation. Two samples below 34 ms restore normal eligibility. Demand work, startup and bulk loading remain eligible. Set QUANTUM_PACING=0 to disable adaptive scheduling. The CLI version retains the upstream Cargo package number.
+
+0.3 replaces the 0.2 scheduling thresholds in quantum.rs. QUANTUM_TARGET accepts 30, 45 or 60 (default) as a scheduling budget, independent of the FPS cap. Three consecutive frames over budget by more than 12.5% or a 100 ms stall restrict speculative work. Sixty consecutive frames within 4% of budget restore it. The 120-frame reporting window and 33.333 ms late-frame reference are unchanged.
+
+Quantum 0.3 also reuses per-thread write-watch page scratch (up to 4096 intervals), reuses the upper bound computed for each batch, and merges already ordered coverage without sorting it again. Failed queries retain the existing split and retry logic. The frame meter reports average preparation, GPU wait, pipeline wait, frame wait and presentation counters and frames with streaming pressure over each 120-frame scene window. Timings may overlap. The Windows release uses thin LTO and stripped debug info.

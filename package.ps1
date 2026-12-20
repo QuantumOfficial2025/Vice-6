@@ -1,7 +1,7 @@
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 . .\test.ps1
-$v='3.1.0'
+$v='4.0.0'
 $base="Vice 6 $v"
 $setup="Vice-6-Setup-$v.exe"
 $w='.tools\wix314'
