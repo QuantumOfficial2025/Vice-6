@@ -1,6 +1,6 @@
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
-$dir="Vice 6 4.0.0\Quantum"
+$dir="Vice 6 4.1.0\Quantum"
 # Native dependencies embed absolute source paths. Build outside user profiles.
 $buildRoot=if($env:VICE6_BUILD_ROOT){[IO.Path]::GetFullPath($env:VICE6_BUILD_ROOT)}else{"$env:SystemDrive\"}
 if($buildRoot -match '(?i)\\Users\\'){throw 'Set VICE6_BUILD_ROOT to a writable directory outside user profiles.'}

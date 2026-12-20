@@ -1,8 +1,7 @@
-## Vice 6 4.0.0 · Quantum 0.3
+## Vice 6 4.1.0 · Quantum performance reports
 
-- Choose between Quantum and VODKA from a redesigned Play screen. Older selections fall back to VODKA. Existing layer folders stay in place.
-- Quantum reuses memory during command submission and avoids repeat scans of ordered page ranges. Adaptive scheduling responds to bursts of slow frames.
-- Compare four graphics profiles at 30 or 60 FPS with frame generation off. The new Sprint profile uses DLSS Ultra Performance.
-- Track frame preparation, GPU and pipeline waits, presentation and texture pressure in the Quantum tab. Prelaunch preparation now uses up to four workers.
+- Launch Quantum through Vice 6 to record a separate local CSV for each game session. Recording is on by default and can be switched off before launch.
+- Compare FPS, frame times, the worst hitches and streaming pressure against CPU load, memory, disk latency and supported NVIDIA GPU counters.
+- After playing, choose **Open reports** and share the newest CSV if you want help diagnosing slowdowns. Nothing is uploaded automatically.
 
-Close Vice 6 and the game, then run **Vice-6-Setup-4.0.0.exe**. Keep your existing install and cache folders. The installer is unsigned. Quantum still needs a configured VODKA installation. The separate ZIP is for runtime updates. Game files are not included. Gameplay performance varies.
+Close Vice 6 and the game before running **Vice-6-Setup-4.1.0.exe**. The unsigned installer includes the same Quantum 0.3 runtime. Game files and a configured VODKA installation are required.

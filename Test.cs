@@ -18,6 +18,23 @@ partial class Vice {
  return errors;
  }
  UpdateTests.Run();
+ var reportDir=Path.GetFullPath("fixture");
+ string recorded;
+ using(var r=new QuantumReport(reportDir,System.Diagnostics.Process.GetCurrentProcess(),Build,"v0.3","Clarity",60,true,true,false)){
+  recorded=r.FileName;
+  r.Observe(@"private folder C:\Users\PrivatePerson\secret");
+  r.Observe("Quantum scene: fps=25.10 p95_us=48120 p99_us=61345 late=113 stalls=1 limited=true");
+  r.Observe("Quantum costs: prep_us=12400 gpu_wait_us=9743 pipeline_wait_us=38 frame_wait_us=100 present_us=221 pressure_frames=110");
+  r.Observe("card memory summary pools=Textures 456, Streamed 599 card_mb=4900 budget_mb=5100 min_headroom_mb=-50 level=3");
+  r.Observe("27.6 fps, 36.2 ms/frame (10.2 ms preparing), 5034 draws/frame; dropped per frame: 3 without a host pipeline (2 being made)");
+  r.Observe("dt_ms=99.7 gpu_wait_ms=20.0 hitch: frame interval exceeded threshold");
+  r.Observe("dt_ms=147.8 prep_ms=37.9 thin_wait_ms=72.6 gpu_wait_ms=15.0 hitch: frame interval exceeded threshold");
+  r.Observe("times between presents over 115 frames: shortest 15.8 ms, median 43.6, 95th percentile 50.1, 99th 52.2, longest 63.4;");
+  r.End(7);
+ }
+ var rows=File.ReadAllLines(recorded).Select(line=>line.Split(',')).ToArray();
+ if(rows.Length!=8||rows.Any(row=>row.Length!=74)||rows[4][61]!="599"||rows[4][62]!="456"||rows[6][72]!="52.2"||rows[7][54]!="72.6"||rows[2][27]!="48.12"||rows[3][32]!="12.4"||rows[4][45]!="-50"||rows[5][41]!="2"||rows[7][46]!="2"||rows[7][47]!="147.8"||rows[7][52]!="7"||File.ReadAllText(recorded).Contains("PrivatePerson"))throw new Exception("Report integrity failed");
+ Console.WriteLine("Session CSV, timing units, hitch peaks and privacy checks passed");
  var migrator=new Vice(true);
  migrator.folder=Path.Combine(Path.GetFullPath("fixture"),"migration");Directory.CreateDirectory(migrator.folder);
  foreach(var key in new[]{"0","1","2"}){
@@ -37,9 +54,9 @@ partial class Vice {
  File.WriteAllText(Path.Combine(demo,"game","game_scarlett_master.exe"),"fixture");
  if(GamePath(demo)!=Path.Combine(demo,"game"))throw new Exception("Parent game discovery");
  try{LayerPath(2,demo);throw new Exception("Invalid runtime accepted");}catch(InvalidDataException){}
- var installer=new LayerUpdates.Asset{name="Vice-6-Setup-4.0.0.exe",size=1,digest="sha256:"+new string('a',64),browser_download_url="https://github.com/QuantumOfficial2025/Vice-6/releases/download/v4.0.0/Vice-6-Setup-4.0.0.exe"};
- var liveRelease=new LayerUpdates.Release{tag_name="v4.0.0",assets=new[]{installer}};
- if(LayerUpdates.LauncherVersion(liveRelease)!="4.0.0")throw new Exception("Launcher version detection");
+ var installer=new LayerUpdates.Asset{name="Vice-6-Setup-4.1.0.exe",size=1,digest="sha256:"+new string('a',64),browser_download_url="https://github.com/QuantumOfficial2025/Vice-6/releases/download/v4.1.0/Vice-6-Setup-4.1.0.exe"};
+ var liveRelease=new LayerUpdates.Release{tag_name="v4.1.0",assets=new[]{installer}};
+ if(LayerUpdates.LauncherVersion(liveRelease)!="4.1.0")throw new Exception("Launcher version detection");
  installer.digest=null;
  try{LayerUpdates.LauncherVersion(liveRelease);throw new Exception("Unverified installer accepted");}catch(InvalidDataException){}
  Console.WriteLine("Setup steps, folder discovery and launcher updates passed");
@@ -120,9 +137,9 @@ class UpdateTests {
   if(latest.tag_name!="v0.7.3"||LayerUpdates.Parse("0.7.0")>=LayerUpdates.Parse("0.7.3"))throw new Exception("VODKA stable release regression");
   var a=new LayerUpdates.Asset{name="vodka-win64.zip",size=3,digest="sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",browser_download_url="https://github.com/skuza-oss/vodka/releases/download/v1.3.1/vodka-win64.zip"};
   var r=new LayerUpdates.Release{tag_name="v1.3.1",assets=new[]{new LayerUpdates.Asset{name="notes.txt"},a}};
-  var qa=new LayerUpdates.Asset{name="Quantum-0.3-win64.zip",size=42,digest="sha256:"+new string('a',64),browser_download_url="https://github.com/QuantumOfficial2025/Vice-6/releases/download/v4.0.0/Quantum-0.3-win64.zip"};
+  var qa=new LayerUpdates.Asset{name="Quantum-0.3-win64.zip",size=42,digest="sha256:"+new string('a',64),browser_download_url="https://github.com/QuantumOfficial2025/Vice-6/releases/download/v4.1.0/Quantum-0.3-win64.zip"};
   string qv;
-  if(LayerUpdates.Choose(3,"QuantumOfficial2025/Vice-6",new LayerUpdates.Release{tag_name="v4.0.0",assets=new[]{qa}},out qv)!=qa||qv!="0.3")throw new Exception("Quantum version selection failed");
+  if(LayerUpdates.Choose(3,"QuantumOfficial2025/Vice-6",new LayerUpdates.Release{tag_name="v4.1.0",assets=new[]{qa}},out qv)!=qa||qv!="0.3")throw new Exception("Quantum version selection failed");
   string v;if(LayerUpdates.Choose(2,"skuza-oss/vodka",r,out v)!=a)throw new Exception("Asset selection");
   r.prerelease=true;
   try{LayerUpdates.Choose(2,"skuza-oss/vodka",r,out v);throw new Exception("Prerelease allowed");}catch(InvalidDataException){}

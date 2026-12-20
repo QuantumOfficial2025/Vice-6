@@ -15,7 +15,7 @@ using F=System.Windows.Forms;
 using P=System.IO.Path;
 [assembly:System.Reflection.AssemblyTitle("Vice 6")]
 [assembly:System.Reflection.AssemblyCompany("DriizzyyB")]
-[assembly:System.Reflection.AssemblyVersion("4.0.0.0")]
+[assembly:System.Reflection.AssemblyVersion("4.1.0.0")]
 partial class Vice:Window {
  const string pink="FF92B8", muted="B0B4CF", mint="66E9D0", white="F9F7FF",panel="191C30",dark="0D0F1D";
  // Keep the VODKA storage key (2) for existing installations and rollback history.
@@ -152,6 +152,7 @@ partial class Vice:Window {
  string Metrics(){return "Frames over 100 ms   "+hitches+"      /      Card usage and budget   "+card+budget;}
  void Line(object sender,DataReceivedEventArgs e){if(e.Data==null)return;
  Observe(e.Data);
+ var report=recorder;if(report!=null)report.Observe(e.Data);
  if(e.Data.Contains("hitch: frame interval exceeded threshold")){
  var h=Regex.Match(e.Data,@"dt_ms=(\d+)");int ms;
  if(h.Success&&int.TryParse(h.Groups[1].Value,out ms)&&ms>=100)System.Threading.Interlocked.Increment(ref hitches);
@@ -191,16 +192,16 @@ partial class Vice:Window {
  if(File.Exists(log))File.Copy(log,log+".previous",true);
  output=new StreamWriter(log,false){AutoFlush=true};output.WriteLine(DateTime.Now+"  "+q.FileName+" "+q.Arguments);if(Q)output.WriteLine("Quantum profile "+levels[quality]+" / "+target+" FPS / adaptive "+qPacing+" / preload "+preload+" / generation off");if(recovery)output.WriteLine("VODKA recovery | isolated cache, two pipeline workers, no mods or generated frames");
  try{proc=Process.Start(q);}catch{output.Dispose();output=null;throw;}
- ResetSamples();runningName=recovery?"VODKA recovery":Runtime;budget="";hitches=0;card="Waiting for "+runningName;began=DateTime.Now;slow="—";fps="—";proc.OutputDataReceived+=Line;proc.ErrorDataReceived+=Line;proc.BeginOutputReadLine();proc.BeginErrorReadLine();Tick();if(minimize)WindowState=WindowState.Minimized;
+ StartReport();ResetSamples();runningName=recovery?"VODKA recovery":Runtime;budget="";hitches=0;card="Waiting for "+runningName;began=DateTime.Now;slow="—";fps="—";proc.OutputDataReceived+=Line;proc.ErrorDataReceived+=Line;proc.BeginOutputReadLine();proc.BeginErrorReadLine();Tick();if(minimize)WindowState=WindowState.Minimized;
  }
  void Tick(){
  if(preparing){if(proc.HasExited)FinishPrep();else {PaintPrep();live.Text="Preparing Quantum";}return;}
  FinishInstalls();
  if(proc!=null){
  proc.Refresh();if(!proc.HasExited){try{var match=Regex.Match(proc.MainWindowTitle,@"(\d+(?:\.\d+)?) fps",RegexOptions.IgnoreCase);if(match.Success)fps=match.Groups[1].Value+" FPS";}catch(InvalidOperationException){}}var span=DateTime.Now-began;status=runningName+" running   •   "+span.ToString(@"hh\:mm\:ss");
- if(proc.HasExited){proc.WaitForExit();int code=proc.ExitCode;status="Last exit "+code+"   •   "+span.ToString(@"hh\:mm\:ss");proc.Dispose();proc=null;
+ if(proc.HasExited){proc.WaitForExit();int code=proc.ExitCode;EndReport(code);status="Last exit "+code+"   •   "+span.ToString(@"hh\:mm\:ss");proc.Dispose();proc=null;
  lock(gate){output.Dispose();output=null;}if(WindowState==WindowState.Minimized)WindowState=WindowState.Normal;ShowPage(code==0?0:3);}}
- PaintSamples();live.Text=status;rate.Text=fps;tail.Text=slow;if(monitor!=null)monitor.Text=Metrics();}
+ UpdateReportLabel();PaintSamples();live.Text=status;rate.Text=fps;tail.Text=slow;if(monitor!=null)monitor.Text=Metrics();}
 
 void Pick(int i){
  using(var f=new F.FolderBrowserDialog{SelectedPath=i<0?game:vodkaPath,Description=i<0?"Choose the folder containing game_scarlett_master.exe":"Choose the "+"VODKA"+" installation folder"}){
@@ -253,7 +254,7 @@ void Pick(int i){
  T(p,"Current data folder",14,white,true,17);T(p,P.Combine(dataRoot,"data"),14,mint,false,4);
  T(p,"Shader cache",14,white,true,12);T(p,cacheRoot,14,mint,false,4).ToolTip=cacheRoot;
  }else if(page==5){QuantumPage();}else if(page==4){UpdatesPage();}else{
- var p=Card(body,20);T(p,Runtime+"   /   File checks",22,white,true);T(p,"Checks for nonempty files only. Integrity and compatibility require separate verification.",14,muted,false,5);
+ ReportControls(body);var p=Card(body,20);T(p,Runtime+"   /   File checks",22,white,true);T(p,"Checks for nonempty files only. Integrity and compatibility require separate verification.",14,muted,false,5);
  var g=Cols(p,3,12);foreach(var a in checks)T(g,(a.Value?"✓   ":"Missing    ")+a.Key,14,a.Value?mint:pink,true,8);
  monitor=T(p,Metrics(),14,mint,true,14);T(p,"Session log",17,white,true,12);
  var box=new TextBox{IsReadOnly=true,FontFamily=new FontFamily("Consolas"),FontSize=12,Background=B(dark),Foreground=B("DBD7EF"),Height=150,Padding=new Thickness(10),BorderThickness=new Thickness(0),Margin=M(10),VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Auto};

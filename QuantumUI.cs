@@ -10,6 +10,45 @@ using System.Diagnostics;
 using P=System.IO.Path;
 
 partial class Vice {
+ bool recordReports=true;
+ volatile QuantumReport recorder;
+ TextBlock reportLabel;
+ string reportNotice="";
+ void StartReport(){
+  if(!Q||!recordReports)return;
+  Process handle=null;
+  try{
+   handle=testing?Process.GetCurrentProcess():Process.GetProcessById(proc.Id);
+   recorder=new QuantumReport(folder,handle,Build,VersionAt(3),levels[quality],target,qPacing,preload,!testing);
+   reportNotice="Recording locally every 2 seconds";
+  }catch(Exception){
+   if(handle!=null)handle.Dispose();
+   reportNotice="Could not create a report. Check folder access and disk space.";
+  }
+ }
+ void EndReport(int exitCode){
+  var done=recorder;recorder=null;
+  if(done==null)return;
+  try{
+   done.End(exitCode);
+   reportNotice=done.Failed?"Recording interrupted. Check disk space.":"Saved   "+P.GetFileName(done.FileName);
+  }catch(Exception){reportNotice="Could not finish the report. Check the reports folder.";}
+ }
+ void UpdateReportLabel(){
+  if(reportLabel==null)return;
+  var active=recorder;
+  reportLabel.Text=active!=null&&active.Failed?"Recording interrupted. Check disk space.":
+    reportNotice!=""?reportNotice:recordReports?"Local CSV per Quantum session. Nothing is uploaded.":"Recording is off.";
+ }
+ void ReportControls(Panel parent){
+  var row=Stack(parent,true);row.Margin=M(12);
+  Btn(row,recordReports?"✓  Record performance":"Record performance",()=>{
+   recordReports=!recordReports;reportNotice="";SaveQ();ShowPage(page);
+  },false,recordReports).IsEnabled=proc==null;
+  Btn(row,"Open reports",()=>{var dir=QuantumReport.DirectoryFor(folder);Directory.CreateDirectory(dir);Open(dir);});
+  reportLabel=T(row,"",13,muted);reportLabel.Width=480;
+  UpdateReportLabel();
+ }
  int quality=1,target=60;
  bool qPacing=true,qHud=false;
  static readonly string[] levels={"Speed","Balanced","Clarity","Sprint"};
@@ -24,12 +63,13 @@ partial class Vice {
  void SaveQ(){
   if(testing)return;
   Directory.CreateDirectory(folder);
-  File.WriteAllLines(qSettings,new[]{quality.ToString(),qPacing.ToString(),qHud.ToString(),Q.ToString(),preload.ToString(),target.ToString()});
+  File.WriteAllLines(qSettings,new[]{quality.ToString(),qPacing.ToString(),qHud.ToString(),Q.ToString(),preload.ToString(),target.ToString(),recordReports.ToString()});
  }
  void ReadQ(){
   if(!File.Exists(qSettings))return;
   var a=File.ReadAllLines(qSettings);int v;
   if(a.Length<4||!int.TryParse(a[0],out v)||v<0||v>=levels.Length)return;
+  recordReports=a.Length<7||a[6]!="False";
   target=a.Length>5&&a[5]=="30"?30:60;
   preload=a.Length<5||a[4]!="False";quality=v;qPacing=a[1]!="False";qHud=a[2]=="True";if(a[3]=="True")QuantumMode();
  }
@@ -188,6 +228,7 @@ partial class Vice {
   Btn(controls,qHud?"HUD on":"HUD off",()=>{qHud=!qHud;SaveQ();ShowPage(5);},false,qHud).IsEnabled=proc==null;
   T(controls,"   Streaming target   "+QBudget+" MB",14,white,true);
   PrepControls(p);
+  ReportControls(p);
   var livePanel=Card(body,12);phaseText=T(livePanel,"",16,mint,true);
   var grid=Cols(livePanel,4,13);
   sceneRate=QTile(grid,"RENDERED FPS");sceneTail=QTile(grid,"P95 FRAME TIME");sceneMiss=QTile(grid,"OVER 33.3 MS");sceneStalls=QTile(grid,"STALLS ≥ 100 MS");

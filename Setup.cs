@@ -12,7 +12,7 @@ using P=System.IO.Path;
 
 [assembly:AssemblyTitle("Vice 6 Setup")]
 [assembly:AssemblyCompany("DriizzyyB")]
-[assembly:AssemblyVersion("4.0.0.0")]
+[assembly:AssemblyVersion("4.1.0.0")]
 class Setup:Window{
  static Brush B(string hex){return (Brush)new BrushConverter().ConvertFromString("#"+hex);}
  StackPanel content;
@@ -70,9 +70,9 @@ class Setup:Window{
   var mark=new StackPanel();lockup.Children.Add(mark);
   Text(mark,"COMMUNITY LAUNCHER",12,"FF92B8",true,5);
   var logo=Text(mark,"VICE 6",47,"F6F4EF",true,3);logo.FontFamily=new FontFamily("Arial Black");logo.FontStyle=FontStyles.Italic;
-  Text(mark,"Windows x64    /    4.0.0    /    DriizzyyB",13,"F6F4EF",true,10);
+  Text(mark,"Windows x64    /    4.1.0    /    DriizzyyB",13,"F6F4EF",true,10);
   content=new StackPanel{Margin=new Thickness(32,202,32,0)};shell.Children.Add(content);
-  folder=Preference("Path",defaultFolder);repair=Preference("Version","")=="4.0.0";
+  folder=Preference("Path",defaultFolder);repair=Preference("Version","")=="4.1.0";
   bool upgrade=!repair&&Preference("Version","")!="";
   title=Text(content,repair?"Repair Vice 6":upgrade?"Update Vice 6":"Install Vice 6",27,"F6F4EF",true,0);
   detail=Text(content,"Quantum 0.3 is included. Bring your own game files and set up VODKA for its graphics libraries. Close Vice 6 and the game before continuing.",15,"C3C9D0",false,7);

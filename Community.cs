@@ -11,7 +11,7 @@ using P=System.IO.Path;
 using System.Text.RegularExpressions;
 
 partial class Vice {
- const string Build="4.0.0";
+ const string Build="4.1.0";
  Grid shell;
  StackPanel menu;
  ScrollViewer viewport;
@@ -97,6 +97,10 @@ partial class Vice {
   Metric(metrics,"UPSCALING",Q?modes[quality]:House?"FSR "+houseModes[hscale]:Tuned?"DLSS "+choices[4][Drive?1:scale]:Native?"Saved":O(3));
   Metric(metrics,"FRAME GENERATION",Q?"Off":House?(interpolate?"FSR 2×":"Off"):Drive&&!gen?"Off":Native?"DLSS 2×":O(6));
   Metric(metrics,Q?"CAP   /   STARTUP":"FRAME LIMIT",Q?(target+" FPS   /   "+(preload?"Precompile":"Direct")):Tuned?(House?"60 FPS":"30 FPS"):Native?"Automatic":O(2)+" FPS");
+  if(Q){var reportRow=Stack(body,true);reportRow.Margin=M(15);
+   Btn(reportRow,"Open reports",()=>{var dir=QuantumReport.DirectoryFor(folder);Directory.CreateDirectory(dir);Open(dir);});
+   reportLabel=T(reportRow,"",14,muted);UpdateReportLabel();
+  }
  }
  string CommunityFile{get{return P.Combine(folder,"community-repo.txt");}}
  static void Link(string repo,string suffix){

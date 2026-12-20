@@ -20,14 +20,14 @@
 
 ## Installation
 
-1. Download Vice-6-Setup-4.0.0.exe from Releases. This build is unsigned. Compare its SHA-256 with SHA256SUMS.txt using Get-FileHash in PowerShell.
+1. Download Vice-6-Setup-4.1.0.exe from Releases. This build is unsigned. Compare its SHA-256 with SHA256SUMS.txt using Get-FileHash in PowerShell.
 2. Choose an empty application folder and a separate cache folder. Defaults are %LOCALAPPDATA%\Programs\Vice 6 and %LOCALAPPDATA%\Vice 6\Cache. An SSD is recommended. Setup adds a Start menu shortcut and can add a desktop shortcut.
 3. Open Files and select the folder containing game_scarlett_master.exe. Point the VODKA entry at your configured installation. Select Quantum on Play, review any missing components and choose a profile.
 4. Use Updates for supported layer downloads, including Quantum. The Quantum ZIP on each release is for the updater. Players only need the installer. To update Vice 6 and the bundled Quantum build, close both applications and run the latest setup from Releases.
 
 ![Vice 6 setup](setup.png)
 
-## Community edition 4.0.0
+## Community edition 4.1.0
 
 Open **Files** to see which files are missing. Pick your game folder or the parent containing its game subfolder. An invalid folder leaves your previous selection in place. When Quantum lacks DLSS, setup offers **Use Speed (FSR)** if the FSR loader is available.
 
@@ -43,6 +43,14 @@ Open **Updates** to check both the launcher and layers. New launcher versions op
 - Community lets you review and copy a support report. Remove personal details before posting. Include the runtime version, graphics card, location in the game and steps to reproduce. Never attach game files or saves.
 
 Run the same installer to repair the installation or change the cache folder. To move the application, uninstall Vice 6 in Windows Settings first. Setup leaves player data, preferences, downloaded layers and caches in place.
+
+## Record a Quantum performance report
+
+Launch **Quantum** through Vice 6. **Record performance** is enabled by default in the Quantum tab. You can turn it off before a run. After playing, exit the game normally and select **Open reports** on Play, Quantum or Diagnostics. Each session creates a separate dated CSV in %APPDATA%\Vice 6\Quantum Reports. The newest file is the one to share. If possible, mention roughly when you drove or saw a slowdown.
+
+The report starts after shader preparation. Rows use elapsed seconds. Every two seconds the launcher samples system and game CPU, busiest game thread, memory, process I/O, system-wide disk latency and available NVIDIA GPU counters. GPU counters cover the first NVIDIA device and include other applications. Unsupported counters stay blank. Each interval includes a hitch count and the worst reported hitch. Scene, host and memory events arrive independently, so filter by the event column. Timings overlap and cannot simply be added together.
+
+The recorder saves numeric measurements, selected profile, build versions and basic launch settings. It omits raw log text, local paths, usernames, device IDs, screenshots and saves. Nothing is uploaded automatically. Reports stay on your computer until you remove them. Review the CSV before sharing. If the game crashes, the file should retain samples through the last successful flush.
 
 ## Comparing Quantum runs
 

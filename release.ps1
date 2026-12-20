@@ -3,9 +3,9 @@ param([switch]$Publish,[switch]$RuntimeReady)
 $ErrorActionPreference='Stop'
 $PSNativeCommandUseErrorActionPreference=$true
 Set-Location $PSScriptRoot
-$v='4.0.0'
+$v='4.1.0'
 $repo='QuantumOfficial2025/Vice-6'
-$files=@('Vice.cs','Community.cs','Coast.cs','Setup.cs','Updates.cs','Install.cs','QuantumUI.cs','Prepare.cs','Test.cs','Fake.cs','build.ps1','test.ps1','package.ps1','runtime.ps1','release.ps1','assets.ps1','trial.ps1','README.md','NOTICE.txt','Quantum-source.zip','vice.ico','icon.ps1','Vice-6-Discord.png','launcher.png','setup.png','AGENTS.md','RELEASE.md','.github/workflows/discord.yml','announce.py','test_announce.py')
+$files=@('Vice.cs','Community.cs','Coast.cs','Setup.cs','Updates.cs','Install.cs','QuantumUI.cs','QuantumReport.cs','Prepare.cs','Test.cs','Fake.cs','build.ps1','test.ps1','package.ps1','runtime.ps1','release.ps1','assets.ps1','trial.ps1','README.md','NOTICE.txt','Quantum-source.zip','vice.ico','icon.ps1','Vice-6-Discord.png','launcher.png','setup.png','AGENTS.md','RELEASE.md','.github/workflows/discord.yml','announce.py','test_announce.py')
 if($Publish){
  if((git remote get-url origin) -notin "https://github.com/$repo.git","git@github.com:$repo.git"){throw 'Use the Vice-6 checkout'}
  if((git branch --show-current) -ne 'main' -or (git diff --cached --name-only)){throw 'Use main with an empty staging area'}
